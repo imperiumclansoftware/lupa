@@ -1,0 +1,75 @@
+# Romulus, le miroir hors ligne Lupa (réseau isolé). Documentation : deploy/romulus/README.md.
+# Réseau sans Internet : chargez d'abord l'image (romulus-X.tar.gz du package) dans le registre du cluster,
+# puis renseignez image.repository.
+
+image:
+  repository: iemperor/romulus
+  # Vide : version de l'application du chart (appVersion)
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Adresse des paquets donnée aux clients (ex. https://romulus.intranet) ; vide = celle de la requête
+publicUrl: ""
+# Proxys dont les en-têtes X-Forwarded-* sont crus : derrière un Ingress, le réseau des pods (ex. 10.0.0.0/8)
+trustedProxies: "127.0.0.1"
+# Variables d'environnement supplémentaires (liste au format Kubernetes)
+extraEnv: []
+
+# Secret existant dont chaque clé devient une variable d'environnement (facultatif) : APP_SECRET.
+# Sans lui, un secret est généré au premier démarrage et conservé dans /data.
+existingSecret: ""
+
+persistence:
+  # Base SQLite et paquets servis aux postes (ou stockage S3 interne, Réglages › Stockage)
+  data:
+    size: 200Gi
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    existingClaim: ""
+
+# Clés USB lues directement sur un nœud (lecture seule). Sinon, les bundles s'envoient depuis le
+# navigateur (page Import), par morceaux de 16 Mio.
+inbox:
+  enabled: false
+  # Point de montage des clés sur le nœud ; fixez le nœud avec nodeSelector
+  hostPath: /media
+
+service:
+  # NodePort ou LoadBalancer pour joindre les registres sans Ingress
+  type: ClusterIP
+  port: 80
+  nodePort: null
+
+ingress:
+  enabled: false
+  className: ""
+  # Envoi des bundles par morceaux de 16 Mio : ingress-nginx refuse par défaut au-delà de 1 Mio.
+  annotations: {}
+  #   nginx.ingress.kubernetes.io/proxy-body-size: 32m
+  #   nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+  host: romulus.intranet
+  # Secret TLS du certificat ; vide = HTTP
+  tlsSecretName: ""
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+# Utilisateur de l'image (app, UID 1000) ; fsGroup donne l'écriture sur le volume
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 0
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}

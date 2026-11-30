@@ -1,0 +1,24 @@
+Romulus {{ .Chart.AppVersion }} est déployé.
+
+1. Code d'installation (premier compte administrateur) :
+   kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "lupa.fullname" . }} | grep "Code d'installation"
+
+2. Accès à l'interface et aux registres :
+{{- if .Values.ingress.enabled }}
+   {{ if .Values.ingress.tlsSecretName }}https{{ else }}http{{ end }}://{{ .Values.ingress.host }}
+{{- else if eq .Values.service.type "NodePort" }}
+   http://<nœud>:{{ .Values.service.nodePort | default "<nodePort>" }}
+{{- else }}
+   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "lupa.fullname" . }} 8080:{{ .Values.service.port }}
+   puis http://127.0.0.1:8080
+{{- end }}
+   Configuration des postes : page Utilisation de Romulus.
+
+3. Import des bundles : {{ if .Values.inbox.enabled }}clés USB du nœud ({{ .Values.inbox.hostPath }}) ou {{ end }}envoi depuis le navigateur (page Import).
+{{- if and .Values.ingress.enabled (not (hasKey .Values.ingress.annotations "nginx.ingress.kubernetes.io/proxy-body-size")) }}
+   Avec ingress-nginx, ajoutez l'annotation nginx.ingress.kubernetes.io/proxy-body-size: 32m (morceaux de 16 Mio).
+{{- end }}
+{{- if and .Values.ingress.enabled (eq .Values.trustedProxies "127.0.0.1") }}
+
+ATTENTION : derrière un Ingress, réglez trustedProxies sur le réseau des pods (ex. 10.0.0.0/8).
+{{- end }}

@@ -1,0 +1,15 @@
+apiVersion: v2
+name: remus
+description: Rémus, le collecteur Lupa — télécharge les paquets et leurs dépendances, produit des bundles signés pour Romulus.
+type: application
+version: 1.7.0
+appVersion: "1.7.0"
+home: https://github.com/imperiumclansoftware/lupa
+sources:
+  - https://github.com/imperiumclansoftware/lupa
+keywords:
+  - air-gap
+  - mirror
+  - npm
+  - pypi
+  - docker

@@ -1,0 +1,73 @@
+# Rémus, le collecteur Lupa (zone connectée à Internet). Documentation : deploy/remus/README.md.
+
+image:
+  repository: iemperor/remus
+  # Vide : version de l'application du chart (appVersion)
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Adresse publique derrière un proxy HTTPS (ex. https://remus.intranet) : cookie de session « __Host- »
+publicUrl: ""
+# Proxys dont les en-têtes X-Forwarded-* sont crus : derrière un Ingress, le réseau des pods (ex. 10.0.0.0/8)
+trustedProxies: "127.0.0.1"
+npmRegistry: https://registry.npmjs.org
+pypiIndex: https://pypi.org
+dockerhubUsername: ""
+# Variables d'environnement supplémentaires (liste au format Kubernetes)
+extraEnv: []
+
+# Secret existant dont chaque clé devient une variable d'environnement, toutes facultatives :
+# APP_SECRET, REMUS_SIGNING_KEY (réinstallation avec l'ancienne clé), GITHUB_TOKEN, DOCKERHUB_TOKEN.
+# Sans APP_SECRET, un secret est généré au premier démarrage et conservé dans /data.
+existingSecret: ""
+
+persistence:
+  # Base SQLite, paquets collectés, clé de signature (à sauvegarder)
+  data:
+    size: 50Gi
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    existingClaim: ""
+  # Bundles exportés : téléchargeables aussi depuis l'interface (page Exports)
+  exports:
+    # pvc (défaut), hostPath (dossier d'un nœud, ex. clé USB) ou emptyDir
+    type: pvc
+    size: 20Gi
+    storageClass: ""
+    existingClaim: ""
+    hostPath: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: remus.intranet
+  # Secret TLS du certificat ; vide = HTTP
+  tlsSecretName: ""
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    memory: 2Gi
+
+# Utilisateur de l'image (app, UID 1000) ; fsGroup donne l'écriture sur les volumes
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 0
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}

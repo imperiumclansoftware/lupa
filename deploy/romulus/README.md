@@ -201,6 +201,18 @@ de commande : `docker compose exec romulus php bin/console app:user:create <iden
 
 ---
 
+## Kubernetes (Helm)
+
+Chart : `romulus-chart-1.7.0.tgz` (Release GitHub, package dès 1.8.0). Image chargée dans le registre du cluster.
+
+```bash
+helm install romulus romulus-chart-1.7.0.tgz -n lupa --create-namespace \
+  --set image.repository=registre.intranet/iemperor/romulus \
+  --set ingress.enabled=true,ingress.host=romulus.intranet,trustedProxies=10.0.0.0/8
+```
+
+Pod Security « restricted ». Import : page Import (annotation `nginx.ingress.kubernetes.io/proxy-body-size: 32m`) ou clés du nœud (`inbox.enabled`).
+
 ## Importer un bundle
 
 1. Branchez la clé USB sur le serveur. Elle doit être montée sous `USB_DIR` (`/media` par défaut).

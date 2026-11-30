@@ -1,0 +1,37 @@
+{{- $p := .Values.persistence -}}
+{{- if not $p.data.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "lupa.fullname" . }}-data
+  labels:
+    {{- include "lupa.labels" . | nindent 4 }}
+  annotations:
+    # Paquets et clé de signature : le volume survit à « helm uninstall »
+    helm.sh/resource-policy: keep
+spec:
+  accessModes: [{{ $p.data.accessMode }}]
+  {{- with $p.data.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $p.data.size }}
+{{- end }}
+{{- if and (eq $p.exports.type "pvc") (not $p.exports.existingClaim) }}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "lupa.fullname" . }}-exports
+  labels:
+    {{- include "lupa.labels" . | nindent 4 }}
+spec:
+  accessModes: [ReadWriteOnce]
+  {{- with $p.exports.storageClass }}
+  storageClassName: {{ . }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ $p.exports.size }}
+{{- end }}

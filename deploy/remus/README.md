@@ -242,6 +242,18 @@ la clé publique de Rémus dans l'assistant d'installation de Romulus, ou dans *
 
 ---
 
+## Kubernetes (Helm)
+
+Chart : `remus-chart-1.7.0.tgz` (Release GitHub, package dès 1.8.0) ou `deploy/helm/remus` du dépôt.
+
+```bash
+helm install remus remus-chart-1.7.0.tgz -n lupa --create-namespace \
+  --set ingress.enabled=true,ingress.host=remus.intranet,ingress.tlsSecretName=remus-tls \
+  --set publicUrl=https://remus.intranet,trustedProxies=10.0.0.0/8
+```
+
+Pod Security « restricted ». Bundles : page Exports. Sauvegardez le volume `remus-data` (clé de signature).
+
 ## Dossier d'export et clé USB
 
 - Le conteneur écrit avec l'UID `SAS_UID`, celui de votre utilisateur vu par Docker : aucun changement de

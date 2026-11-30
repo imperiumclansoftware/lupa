@@ -1,0 +1,83 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "lupa.fullname" . }}
+  labels:
+    {{- include "lupa.labels" . | nindent 4 }}
+spec:
+  # Une seule instance : base SQLite et volume ReadWriteOnce
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "lupa.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "lupa.selectorLabels" . | nindent 8 }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      automountServiceAccountToken: false
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: romulus
+          image: {{ include "lupa.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - { name: PUBLIC_URL, value: {{ .Values.publicUrl | quote }} }
+            - { name: TRUSTED_PROXIES, value: {{ .Values.trustedProxies | quote }} }
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with .Values.existingSecret }}
+          envFrom:
+            - secretRef:
+                name: {{ . }}
+          {{- end }}
+          securityContext:
+            {{- include "lupa.containerSecurityContext" . | nindent 12 }}
+          {{- include "lupa.probes" . | nindent 10 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            {{- if .Values.inbox.enabled }}
+            # Clé branchée après le démarrage visible sans redémarrer le pod
+            - { name: inbox, mountPath: /inbox, readOnly: true, mountPropagation: HostToContainer }
+            {{- end }}
+            {{- include "lupa.scratchMounts" . | nindent 12 }}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ .Values.persistence.data.existingClaim | default (printf "%s-data" (include "lupa.fullname" .)) }}
+        {{- if .Values.inbox.enabled }}
+        - name: inbox
+          hostPath:
+            path: {{ required "inbox.hostPath est requis avec inbox.enabled" .Values.inbox.hostPath }}
+            type: Directory
+        {{- end }}
+        {{- include "lupa.scratchVolumes" . | nindent 8 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}

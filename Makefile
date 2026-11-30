@@ -111,11 +111,17 @@ push: images ## Publie les deux images sur Docker Hub (après « docker login »
 	docker push $(ROMULUS_IMAGE):$(VERSION)
 	docker push $(ROMULUS_IMAGE):latest
 
-remus-kit: ## Package de Rémus : dist/remus-VERSION.tar (compose, .env, configure.sh, README)
+# Chart Helm à la version du package : $(call CHART,remus|romulus,archive.tgz)
+CHART = rm -rf dist/.chart && mkdir -p dist/.chart && cp -r deploy/helm/$(1) dist/.chart/ \
+	&& sed -i -e 's/^version: .*/version: $(VERSION)/' -e 's/^appVersion: .*/appVersion: "$(VERSION)"/' dist/.chart/$(1)/Chart.yaml \
+	&& tar -czf $(2) -C dist/.chart $(1) && rm -rf dist/.chart
+
+remus-kit: ## Package de Rémus : dist/remus-VERSION.tar (compose, .env, configure.sh, chart Helm, README)
 	rm -rf dist/remus-$(VERSION) && mkdir -p dist/remus-$(VERSION)/exports
 	cp deploy/remus/compose.yaml deploy/remus/.env.example deploy/remus/README.md dist/remus-$(VERSION)/
 	cp scripts/env-sync.sh dist/remus-$(VERSION)/configure.sh
 	sed -i 's|^REMUS_IMAGE=.*|REMUS_IMAGE=$(REMUS_IMAGE):$(VERSION)|' dist/remus-$(VERSION)/.env.example
+	$(call CHART,remus,dist/remus-$(VERSION)/remus-chart-$(VERSION).tgz)
 	tar -C dist -cf dist/remus-$(VERSION).tar remus-$(VERSION)
 	@echo "Package prêt : dist/remus-$(VERSION).tar (l'image se télécharge depuis Docker Hub)."
 
@@ -126,7 +132,8 @@ romulus-kit: ## Package de Romulus, image comprise (réseau isolé) : dist/romul
 	cp deploy/romulus/compose.yaml deploy/romulus/.env.example deploy/romulus/README.md dist/romulus-$(VERSION)/
 	cp scripts/env-sync.sh dist/romulus-$(VERSION)/configure.sh
 	sed -i 's|^ROMULUS_IMAGE=.*|ROMULUS_IMAGE=$(ROMULUS_IMAGE):$(VERSION)|' dist/romulus-$(VERSION)/.env.example
-	cd dist/romulus-$(VERSION) && sha256sum romulus-$(VERSION).tar.gz compose.yaml configure.sh README.md .env.example > SHA256SUMS
+	$(call CHART,romulus,dist/romulus-$(VERSION)/romulus-chart-$(VERSION).tgz)
+	cd dist/romulus-$(VERSION) && sha256sum romulus-$(VERSION).tar.gz romulus-chart-$(VERSION).tgz compose.yaml configure.sh README.md .env.example > SHA256SUMS
 	tar -C dist -cf dist/romulus-$(VERSION).tar romulus-$(VERSION)
 	@echo "Package prêt : dist/romulus-$(VERSION).tar ($$(du -h dist/romulus-$(VERSION).tar | cut -f1)), à copier sur la clé USB."
 

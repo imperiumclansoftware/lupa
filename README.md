@@ -160,7 +160,7 @@ collector/   Symfony : listes, résolveurs (src/Resolver), exports (src/Job/Expo
 mirror/      Symfony : import (src/Job/ImportRunner.php), registres (src/Controller/*RegistryController.php)
 frontend/    Angular : projects/collector, projects/mirror, projects/shared (composants communs)
 docker/      images de développement et de production
-deploy/      compose et guides d'installation de production
+deploy/      compose, charts Helm (deploy/helm) et guides d'installation de production
 ```
 
 Les deux applications utilisent SQLite (aucun serveur de base à installer sur le réseau isolé) et
@@ -172,8 +172,12 @@ Deux images publiées sur Docker Hub, livrées dans deux packages séparés :
 
 | Image | Package | Documentation (page Docker Hub) |
 |---|---|---|
-| [`iemperor/remus`](https://hub.docker.com/r/iemperor/remus) | `dist/remus-VERSION.tar` : compose, `.env.example`, `configure.sh` | [deploy/remus/README.md](deploy/remus/README.md) |
-| [`iemperor/romulus`](https://hub.docker.com/r/iemperor/romulus) | `dist/romulus-VERSION.tar` : **image comprise** (installation sans Internet), compose, `.env.example`, `configure.sh`, sommes de contrôle | [deploy/romulus/README.md](deploy/romulus/README.md) |
+| [`iemperor/remus`](https://hub.docker.com/r/iemperor/remus) | `dist/remus-VERSION.tar` : compose, `.env.example`, `configure.sh`, chart Helm | [deploy/remus/README.md](deploy/remus/README.md) |
+| [`iemperor/romulus`](https://hub.docker.com/r/iemperor/romulus) | `dist/romulus-VERSION.tar` : **image comprise** (installation sans Internet), compose, `.env.example`, `configure.sh`, chart Helm, sommes de contrôle | [deploy/romulus/README.md](deploy/romulus/README.md) |
+
+Kubernetes : charts Helm `deploy/helm/remus` et `deploy/helm/romulus` (une instance, volume persistant,
+Ingress facultatif, compatibles Pod Security « restricted »), livrés aussi dans les packages
+(`remus-chart-VERSION.tgz`, `romulus-chart-VERSION.tgz`). Vérification : `helm lint` et `helm template`.
 
 ```bash
 make images VERSION=1.0.0     # construit iemperor/remus et iemperor/romulus (1.0.0 et latest)
