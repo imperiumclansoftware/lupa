@@ -13,8 +13,8 @@
   <p class="lead">Pile logicielle, mécanismes de sécurité mis en œuvre dans le code, et failles ou risques
   résiduels classés par criticité, avec les risques encourus et les mesures recommandées.</p>
   <dl>
-    <dt>Version du document</dt><dd class="version">Version 1.1 — 27 novembre 2026</dd>
-    <dt>État du code</dt><dd>Lupa 1.7.0 (Symfony 8.1.12, PHP 8.4.27, Angular 22.2)</dd>
+    <dt>Version du document</dt><dd class="version">Version 1.2 — 1er décembre 2026</dd>
+    <dt>État du code</dt><dd>Lupa 1.8.0 (Symfony 8.1.12, PHP 8.4.27, Angular 22.2)</dd>
     <dt>Éditeur</dt><dd>Imperium Clan Software</dd>
     <dt>Public</dt><dd>Administrateurs, responsable de la sécurité, auditeurs</dd>
     <dt>Documents liés</dt><dd>Politique de sécurité ; décisions d'architecture (docs/adr du dépôt)</dd>
@@ -271,7 +271,10 @@ exactement ce que Rémus produit.</p>
   <li><strong>Conteneurs</strong> : utilisateur sans privilège (UID de l'hôte, ou root sans privilège de Docker
   rootless), toutes les capabilities retirées sauf <code>CHOWN</code>, <code>DAC_OVERRIDE</code>,
   <code>FOWNER</code> (effectives seulement en rootless), <code>no-new-privileges</code>, système de fichiers en
-  lecture seule, clés USB montées en lecture seule sur Romulus.</li>
+  lecture seule, clés USB montées en lecture seule sur Romulus. Sous Kubernetes, les charts Helm appliquent le
+  même durcissement (UID 1000, aucune capability, <code>allowPrivilegeEscalation: false</code>, système de
+  fichiers en lecture seule, seccomp <code>RuntimeDefault</code>, jeton de compte de service non monté) et sont
+  compatibles avec le profil Pod Security « restricted » (vérifié sur k3s 1.31).</li>
   <li><strong>Mises à jour</strong> : images Alpine mises à jour à la construction (<code>apk upgrade</code>) ;
   Dependabot hebdomadaire avec délai de sept jours pour les nouvelles versions.</li>
   <li><strong>Intégration continue</strong> (bloquante) : PHPStan au niveau maximal avec ligne de base, PHP-CS-Fixer,
@@ -403,7 +406,7 @@ au volume (évolution prévue).</p></div>
 toute machine qui atteint Romulus, sans compte.</p>
 <p><strong>Risques encourus.</strong> Lecture de paquets issus des dépôts privés de l'organisation par toute
 personne du réseau isolé ; inventaire des logiciels utilisés.</p>
-<p><strong>Recommandé.</strong> Restreindre l'accès réseau à Romulus (pare-feu, VLAN) ; ne collecter de paquets
+<p><strong>Recommandé.</strong> Restreindre l'accès réseau à Romulus (pare-feu, VLAN, NetworkPolicy sous Kubernetes) ; ne collecter de paquets
 privés que si leur diffusion à tout le réseau isolé est acceptable.</p></div>
 
 <div class="risk"><h3>R6 — Double authentification facultative <span class="lvl moyenne">Moyenne</span></h3>

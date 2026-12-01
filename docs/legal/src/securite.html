@@ -14,8 +14,8 @@
   déploiement de Lupa. Les mécanismes techniques et les risques résiduels sont détaillés dans la politique de
   sécurité détaillée.</p>
   <dl>
-    <dt>Version du document</dt><dd class="version">Version 1.1 — 27 novembre 2026</dd>
-    <dt>S'applique à</dt><dd>Lupa 1.7.0 et versions suivantes</dd>
+    <dt>Version du document</dt><dd class="version">Version 1.2 — 1er décembre 2026</dd>
+    <dt>S'applique à</dt><dd>Lupa 1.8.0 et versions suivantes</dd>
     <dt>Éditeur</dt><dd>Imperium Clan Software</dd>
     <dt>Public</dt><dd>Administrateurs de Rémus et de Romulus, responsable de la sécurité de l'organisation</dd>
     <dt>Révision</dt><dd>Annuelle, et à chaque version de Lupa</dd>
@@ -170,6 +170,10 @@ distincts ; une même personne peut être opératrice sur Rémus et lectrice sur
   d'importer un bundle produit par une version plus récente.</li>
   <li>Servir les interfaces en HTTPS derrière un reverse proxy, avec <code>PUBLIC_URL</code> et
   <code>TRUSTED_PROXIES</code> renseignés ; à défaut, limiter l'accès réseau aux postes autorisés.</li>
+  <li>Kubernetes (charts Helm) : espace de noms dédié qui impose le profil Pod Security « restricted » ;
+  <code>trustedProxies</code> réglé sur le réseau des pods derrière un Ingress ; NetworkPolicy qui limite l'accès à
+  Romulus aux postes autorisés et les sorties de Rémus à Internet ; sauvegarde des volumes persistants, conservés
+  par <code>helm uninstall</code>.</li>
   <li>Collecter les journaux (sortie standard des conteneurs) vers la solution centrale de l'organisation et les
   conserver au moins six mois ; alerter sur les refus répétés et les approbations de collecteur.</li>
   <li>Sauvegarder les volumes, et le compartiment S3 le cas échéant, avant chaque mise à jour.</li>
