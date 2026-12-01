@@ -2,8 +2,8 @@ apiVersion: v2
 name: romulus
 description: Romulus, le miroir hors ligne Lupa — importe les bundles signés de Rémus et sert npm, PyPI, Composer, Docker, apt, dnf, Galaxy, Terraform et VS Code sur le réseau isolé.
 type: application
-version: 1.7.0
-appVersion: "1.7.0"
+version: 1.8.0
+appVersion: "1.8.0"
 home: https://github.com/imperiumclansoftware/lupa
 sources:
   - https://github.com/imperiumclansoftware/lupa

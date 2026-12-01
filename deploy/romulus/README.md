@@ -65,7 +65,8 @@ d'aucun service externe : la base SQLite et les paquets sont dans le volume `/da
 
 | Tag | Contenu |
 |---|---|
-| `1.7.0`, `latest` | Bases Trivy servies hors ligne ; documents de sécurité à jour |
+| `1.8.0`, `latest` | Charts Helm (Kubernetes) dans le package ; schéma de fonctionnement |
+| `1.7.0` | Bases Trivy servies hors ligne ; documents de sécurité à jour |
 | `1.6.0` | Aligné sur Rémus 1.6.0 (plages de versions `[toutes]`) |
 
 Versions précédentes : [releases GitHub](https://github.com/imperiumclansoftware/lupa/releases).
@@ -91,19 +92,19 @@ Le serveur n'a pas Internet : l'image voyage elle aussi par clé USB.
 `configure.sh`, ce guide et des sommes de contrôle :
 
 ```bash
-tar -xf romulus-1.7.0.tar && cd romulus-1.7.0
+tar -xf romulus-1.8.0.tar && cd romulus-1.8.0
 sha256sum -c SHA256SUMS                  # la copie sur la clé n'a rien abîmé
-docker load -i romulus-1.7.0.tar.gz
+docker load -i romulus-1.8.0.tar.gz
 ./configure.sh                           # crée .env ; à relire
 ```
 
 **Ou depuis Docker Hub**, sur une machine connectée :
 
 ```bash
-docker pull iemperor/romulus:1.7.0
-docker save iemperor/romulus:1.7.0 | gzip > romulus-1.7.0.tar.gz
+docker pull iemperor/romulus:1.8.0
+docker save iemperor/romulus:1.8.0 | gzip > romulus-1.8.0.tar.gz
 # … clé USB …
-docker load -i romulus-1.7.0.tar.gz      # sur le serveur isolé
+docker load -i romulus-1.8.0.tar.gz      # sur le serveur isolé
 ```
 
 ### 2. Créer `compose.yaml`
@@ -159,7 +160,7 @@ volumes:
 ### 3. Le fichier `.env` (facultatif)
 
 ```bash
-ROMULUS_IMAGE=iemperor/romulus:1.7.0
+ROMULUS_IMAGE=iemperor/romulus:1.8.0
 
 # UID des conteneurs : 0 en Docker rootless, votre UID (id -u) sinon ; ./configure.sh le détecte
 SAS_UID=0
@@ -203,10 +204,10 @@ de commande : `docker compose exec romulus php bin/console app:user:create <iden
 
 ## Kubernetes (Helm)
 
-Chart : `romulus-chart-1.7.0.tgz` (Release GitHub, package dès 1.8.0). Image chargée dans le registre du cluster.
+Chart : `romulus-chart-X.tgz` du package. Image chargée dans le registre du cluster.
 
 ```bash
-helm install romulus romulus-chart-1.7.0.tgz -n lupa --create-namespace \
+helm install romulus romulus-chart-1.8.0.tgz -n lupa --create-namespace \
   --set image.repository=registre.intranet/iemperor/romulus \
   --set ingress.enabled=true,ingress.host=romulus.intranet,trustedProxies=10.0.0.0/8
 ```
@@ -445,9 +446,9 @@ aucune clé secrète : il ne fait que vérifier les signatures.
 Copiez le nouveau package **dans le même dossier** que le précédent. Votre `.env` est conservé.
 
 ```bash
-tar -xf romulus-1.7.0.tar --strip-components=1
+tar -xf romulus-1.8.0.tar --strip-components=1
 sha256sum -c SHA256SUMS
-docker load -i romulus-1.7.0.tar.gz
+docker load -i romulus-1.8.0.tar.gz
 ./configure.sh          # ajoute les nouvelles variables et passe à la nouvelle image ; vos réglages ne changent pas
 docker compose up -d    # migrations appliquées au démarrage ; secrets, paquets et collecteurs approuvés conservés
 ```

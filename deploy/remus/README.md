@@ -78,7 +78,8 @@ les fichiers sont dans le volume `/data`.
 
 | Tag | Contenu |
 |---|---|
-| `1.7.0`, `latest` | Bases Trivy hors ligne ; documents de sécurité à jour |
+| `1.8.0`, `latest` | Charts Helm (Kubernetes) dans le package ; schéma de fonctionnement |
+| `1.7.0` | Bases Trivy hors ligne ; documents de sécurité à jour |
 | `1.6.0` | Plages de versions `[toutes]` |
 
 Versions précédentes : [releases GitHub](https://github.com/imperiumclansoftware/lupa/releases).
@@ -97,7 +98,7 @@ docker run -d --name remus --restart unless-stopped \
   -p 127.0.0.1:8080:8080 \
   -v remus-data:/data \
   -v "$PWD/exports:/exports" \
-  iemperor/remus:1.7.0
+  iemperor/remus:1.8.0
 docker logs remus 2>&1 | grep "Code d'installation"
 ```
 
@@ -181,7 +182,7 @@ Toutes les valeurs ont un défaut : ce fichier ne sert qu'à les changer.
 
 ```bash
 # Version de l'image
-REMUS_IMAGE=iemperor/remus:1.7.0
+REMUS_IMAGE=iemperor/remus:1.8.0
 
 # UID des conteneurs : 0 en Docker rootless, votre UID (id -u) sinon ; ./configure.sh le détecte
 SAS_UID=0
@@ -244,10 +245,10 @@ la clé publique de Rémus dans l'assistant d'installation de Romulus, ou dans *
 
 ## Kubernetes (Helm)
 
-Chart : `remus-chart-1.7.0.tgz` (Release GitHub, package dès 1.8.0) ou `deploy/helm/remus` du dépôt.
+Chart : `remus-chart-X.tgz` du package ou de la Release GitHub, ou `deploy/helm/remus` du dépôt.
 
 ```bash
-helm install remus remus-chart-1.7.0.tgz -n lupa --create-namespace \
+helm install remus remus-chart-1.8.0.tgz -n lupa --create-namespace \
   --set ingress.enabled=true,ingress.host=remus.intranet,ingress.tlsSecretName=remus-tls \
   --set publicUrl=https://remus.intranet,trustedProxies=10.0.0.0/8
 ```
