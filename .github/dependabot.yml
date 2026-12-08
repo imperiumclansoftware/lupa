@@ -17,6 +17,11 @@ updates:
     groups:
       angular: { patterns: ['@angular/*', 'angular-eslint'] }
       outils: { patterns: ['eslint', '@eslint/*', 'typescript-eslint', 'prettier', 'typescript'] }
+    ignore:
+      # TypeScript suit la plage qu'accepte Angular (22.2 : >=6.0 <6.1) : seuls les correctifs sont proposés.
+      # Une montée d'Angular qui demande un TypeScript plus récent le fait monter à la main, dans la même PR.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: docker
     directories: [/docker/prod, /docker/php, /docker/node]
     schedule: { interval: weekly }
