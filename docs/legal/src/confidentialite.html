@@ -13,8 +13,8 @@
   <p class="lead">Données personnelles traitées par Rémus et Romulus, finalités, destinataires, durées de
   conservation et droits des personnes.</p>
   <dl>
-    <dt>Version du document</dt><dd class="version">Version 1.1 — 27 novembre 2026</dd>
-    <dt>S'applique à</dt><dd>Lupa 1.7.0 et versions suivantes</dd>
+    <dt>Version du document</dt><dd class="version">Version 1.2 — 16 décembre 2026</dd>
+    <dt>S'applique à</dt><dd>Lupa 1.9.0 et versions suivantes</dd>
     <dt>Éditeur du logiciel</dt><dd>Imperium Clan Software</dd>
     <dt>Responsable du traitement</dt><dd>L'organisation qui installe et exploite Lupa</dd>
     <dt>Référence</dt><dd>Règlement (UE) 2016/679 (RGPD) et loi Informatique et Libertés</dd>
@@ -51,8 +51,9 @@ des utilisateurs et la <strong>traçabilité</strong> de leurs accès.</p></div>
 <table>
   <tr><th style="width:24%">Catégorie</th><th style="width:38%">Données</th><th>Où</th></tr>
   <tr><td>Compte</td><td>Identifiant, rôle (lecteur, opérateur, administrateur), empreinte Argon2id du mot de passe (jamais le mot de passe lui-même), visites guidées déjà vues (pour ne pas les reproposer)</td><td>Base SQLite de Rémus ou de Romulus</td></tr>
+  <tr><td>Compte Keycloak (facultatif)</td><td>Identifiant Keycloak (<code>sub</code>) et nom d'utilisateur reçus de Keycloak de l'organisation, rôle recalculé à chaque connexion ; ni mot de passe, ni adresse e-mail, ni nom complet</td><td>Base SQLite</td></tr>
   <tr><td>Double authentification (facultative)</td><td>Secret TOTP, empreintes SHA-256 des codes de secours non utilisés</td><td>Base SQLite</td></tr>
-  <tr><td>Session</td><td>Identifiant de session aléatoire, jeton anti-CSRF</td><td>Cookies du navigateur, fichiers de session du serveur</td></tr>
+  <tr><td>Session</td><td>Identifiant de session aléatoire, jeton anti-CSRF ; pour une connexion Keycloak, le jeton d'identité reçu (nécessaire à la déconnexion de Keycloak)</td><td>Cookies du navigateur, fichiers de session du serveur</td></tr>
   <tr><td>Journal d'audit</td><td>Date, identifiant, adresse IP, chemin demandé, événement (connexion réussie ou refusée, déconnexion, changement de mot de passe ou de rôle, double authentification, approbation d'un collecteur…)</td><td>Sortie standard du conteneur (format JSON), collectée selon la configuration de l'exploitant</td></tr>
   <tr><td>Journal d'accès HTTP</td><td>Date, adresse IP du client, méthode, adresse demandée, code de réponse, taille</td><td>Sortie standard du conteneur (serveur web intégré)</td></tr>
   <tr><td>Historique des tâches</td><td>Titre, étapes et messages des mises à jour, exports et imports ; il ne contient pas d'identifiant d'utilisateur</td><td>Base SQLite</td></tr>
@@ -128,8 +129,7 @@ serveurs de l'organisation. Seul Rémus, côté Internet, contacte des services 
 techniques : noms et versions de paquets, adresse IP du serveur, et, à la création d'un compte ou au changement de
 mot de passe, les 5 premiers caractères de l'empreinte SHA-1 du mot de passe (le mot de passe ne sort jamais).
 Les bundles transportés par clé USB ne contiennent ni compte ni journal, seulement des paquets, la liste noire et
-l'identité publique du collecteur. Romulus n'établit aucune connexion hors de la zone isolée (son stockage S3
-éventuel s'y trouve). L'éditeur du logiciel ne reçoit aucune donnée.</figcaption>
+l'identité publique du collecteur. Romulus n'établit aucune connexion hors de la zone isolée (son stockage S3 et son Keycloak éventuels s'y trouvent). L'éditeur du logiciel ne reçoit aucune donnée.</figcaption>
 </figure>
 
 <h2 id="finalites">4. Finalités et bases légales</h2>
@@ -140,6 +140,7 @@ l'identité publique du collecteur. Romulus n'établit aucune connexion hors de 
   <tr><td>Refuser les mots de passe connus des attaquants (Rémus)</td><td>5 caractères de l'empreinte SHA-1, au moment de la saisie</td><td>Intérêt légitime : sécurité des comptes</td></tr>
   <tr><td>Accéder aux registres privés de l'organisation (Rémus)</td><td>Identifiants des dépôts privés</td><td>Intérêt légitime de l'organisation</td></tr>
   <tr><td>Ranger les fichiers des paquets dans un stockage S3 (facultatif)</td><td>Identifiants du stockage S3</td><td>Intérêt légitime de l'organisation</td></tr>
+  <tr><td>Se connecter avec le compte Keycloak de l'organisation (facultatif)</td><td>Identifiant et nom Keycloak, rôles Keycloak lus à la connexion</td><td>Intérêt légitime : authentification unique et gestion centralisée des accès</td></tr>
   <tr><td>Ne pas reproposer une visite guidée déjà vue</td><td>Liste des visites vues, dans le compte</td><td>Intérêt légitime : confort d'utilisation</td></tr>
 </table>
 <p>Aucune donnée n'est utilisée à des fins de profilage, de publicité ou de décision automatisée.</p>
@@ -153,6 +154,10 @@ l'identité publique du collecteur. Romulus n'établit aucune connexion hors de 
   <code>Sas-Collecteur/1.0</code>, les noms des paquets demandés et, pour les dépôts privés ou Docker Hub, les
   identifiants fournis par l'exploitant.</li>
   <li><strong>OSV.dev</strong> (Google) : noms et versions des paquets npm, Python et Composer analysés.</li>
+  <li><strong>Keycloak de l'organisation</strong> (facultatif, Rémus et Romulus) : serveur d'identité choisi par
+  l'exploitant. Le navigateur s'y connecte ; Rémus et Romulus en reçoivent l'identifiant, le nom d'utilisateur et
+  les rôles de la personne, et y lisent la configuration et les clés publiques. Celui de Romulus se trouve dans la
+  zone isolée.</li>
   <li><strong>Stockage S3</strong> (facultatif, Rémus et Romulus) : service choisi par l'exploitant (AWS, MinIO,
   Ceph, Garage…) ; il reçoit les fichiers des paquets et les identifiants d'accès fournis par l'exploitant, sans
   donnée relative aux utilisateurs. Celui de Romulus se trouve dans la zone isolée.</li>
@@ -170,6 +175,7 @@ politiques de confidentialité s'appliquent aux requêtes qu'ils reçoivent.</p>
   <tr><th style="width:30%">Cookie</th><th>Rôle</th><th style="width:28%">Caractéristiques</th></tr>
   <tr><td><code>sas_collector</code>, <code>sas_mirror</code> (ou <code>__Host-…</code> derrière HTTPS)</td><td>Identifiant de session, indispensable à la connexion</td><td>HttpOnly, SameSite=Strict, Secure en HTTPS ; supprimé à la fermeture du navigateur</td></tr>
   <tr><td><code>XSRF-TOKEN</code></td><td>Jeton anti-falsification de requête (CSRF), renvoyé par l'interface à chaque action</td><td>SameSite=Strict ; lié à la session</td></tr>
+  <tr><td><code>sas_oidc</code></td><td>Connexion Keycloak en cours (état, nonce, vérificateur PKCE), relu au retour de Keycloak</td><td>Chiffré, HttpOnly, SameSite=Lax, limité à <code>/api/auth/oidc</code> ; 10 minutes, effacé au retour</td></tr>
 </table>
 <p>Ces cookies sont strictement nécessaires au fonctionnement du service et ne demandent pas de consentement.
 Lupa ne dépose aucun cookie de mesure d'audience ou de publicité et n'utilise pas le stockage local du navigateur.</p>
@@ -177,7 +183,7 @@ Lupa ne dépose aucun cookie de mesure d'audience ou de publicité et n'utilise 
 <h2 id="durees">7. Durées de conservation</h2>
 <ul>
   <li><strong>Comptes</strong> : jusqu'à leur suppression par un administrateur. Supprimer un compte efface
-  son identifiant, son empreinte de mot de passe et ses secrets de double authentification.</li>
+  son identifiant, son empreinte de mot de passe et ses secrets de double authentification. Un compte Keycloak supprimé est recréé à sa connexion suivante s'il a toujours un rôle dans Keycloak.</li>
   <li><strong>Sessions</strong> : jusqu'à la déconnexion ou la fermeture du navigateur ; le serveur supprime les
   fichiers de session inactifs.</li>
   <li><strong>Journaux d'audit et d'accès</strong> : Lupa les écrit sur la sortie standard sans les conserver
@@ -199,7 +205,7 @@ prévus par le RGPD. Ils s'exercent <strong>auprès de l'organisation exploitant
 <ul>
   <li>accès : la page « Mon compte » affiche l'identifiant, le rôle et l'état de la double authentification ;
   un administrateur peut extraire les entrées du journal d'audit qui concernent la personne ;</li>
-  <li>rectification : changement de mot de passe dans « Mon compte », changement de rôle par un administrateur ;</li>
+  <li>rectification : changement de mot de passe dans « Mon compte », changement de rôle par un administrateur ; pour un compte Keycloak, nom, mot de passe et rôles se rectifient dans Keycloak et sont repris à la connexion suivante ;</li>
   <li>effacement : suppression du compte par un administrateur (page « Comptes ») ; les journaux déjà collectés
   suivent la durée de conservation de l'exploitant.</li>
 </ul>

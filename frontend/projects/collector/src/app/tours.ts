@@ -162,7 +162,7 @@ export const COLLECTOR_TOURS: Tour[] = [
       {
         target: 'onglets',
         title: 'Rubriques',
-        text: 'Identité et clé de signature, dépôts sources (privés ou tiers), distributions personnalisées, liste noire, stockage (disque ou S3) et intégrité des paquets.',
+        text: 'Identité et clé de signature, dépôts sources (privés ou tiers), distributions personnalisées, liste noire, stockage (disque ou S3), intégrité des paquets et, pour les administrateurs, connexion avec Keycloak.',
       },
       {
         title: 'Selon votre rôle',

@@ -13,8 +13,8 @@
   <p class="lead">Pile logicielle, mécanismes de sécurité mis en œuvre dans le code, et failles ou risques
   résiduels classés par criticité, avec les risques encourus et les mesures recommandées.</p>
   <dl>
-    <dt>Version du document</dt><dd class="version">Version 1.2 — 1er décembre 2026</dd>
-    <dt>État du code</dt><dd>Lupa 1.8.0 (Symfony 8.1.12, PHP 8.4.27, Angular 22.2)</dd>
+    <dt>Version du document</dt><dd class="version">Version 1.3 — 16 décembre 2026</dd>
+    <dt>État du code</dt><dd>Lupa 1.9.0 (Symfony 8.1.15, PHP 8.4.27, Angular 22.2)</dd>
     <dt>Éditeur</dt><dd>Imperium Clan Software</dd>
     <dt>Public</dt><dd>Administrateurs, responsable de la sécurité, auditeurs</dd>
     <dt>Documents liés</dt><dd>Politique de sécurité ; décisions d'architecture (docs/adr du dépôt)</dd>
@@ -100,11 +100,11 @@ et sessions. Un worker exécute les tâches longues. Seule l'image de Rémus emb
 <table>
   <tr><th style="width:30%">Composant</th><th style="width:18%">Version</th><th>Rôle</th></tr>
   <tr><td>PHP / FrankenPHP (Caddy)</td><td>8.4.27 / 1.13.5</td><td>Exécution de l'application, serveur HTTP, en-têtes</td></tr>
-  <tr><td>Symfony (FrameworkBundle, SecurityBundle, Messenger, HttpClient, Lock, RateLimiter)</td><td>8.1.12</td><td>Cadre applicatif, authentification, tâches de fond, verrous, limitation</td></tr>
+  <tr><td>Symfony (FrameworkBundle, SecurityBundle, Messenger, HttpClient, Lock, RateLimiter)</td><td>8.1.15</td><td>Cadre applicatif, authentification, tâches de fond, verrous, limitation</td></tr>
   <tr><td>Doctrine ORM / DBAL / Migrations</td><td>3.8.0 / 4.6.0 / 4.0</td><td>Persistance SQLite, requêtes paramétrées, migrations de schéma</td></tr>
   <tr><td>scheb/2fa-bundle, -totp, -backup-code ; spomky-labs/otphp</td><td>8.7.0 ; 11.5.1</td><td>Double authentification TOTP et codes de secours</td></tr>
   <tr><td>libsodium (extension PHP)</td><td>intégrée à PHP</td><td>Argon2id, Ed25519, XSalsa20-Poly1305, BLAKE2b</td></tr>
-  <tr><td>composer/semver ; bacon/bacon-qr-code ; Monolog</td><td>3.6 ; 3.1 ; 3.13</td><td>Contraintes de versions ; QR code ; journaux</td></tr>
+  <tr><td>composer/semver ; bacon/bacon-qr-code ; Monolog</td><td>3.6 ; 3.1 ; 3.14</td><td>Contraintes de versions ; QR code ; journaux</td></tr>
   <tr><td>async-aws/s3</td><td>3.5</td><td>Stockage S3 facultatif (envoi avec contrôle d'empreinte SHA-256)</td></tr>
   <tr><td>Angular, TypeScript, RxJS</td><td>22.2, 6.0, 7.8</td><td>Interface (mode zoneless, signaux)</td></tr>
   <tr><td>Outils de Rémus</td><td>Node 24 (npm), pip 26.3, Composer 2, gpgv</td><td>Résolution des dépendances, vérification GPG des dépôts</td></tr>
@@ -164,6 +164,7 @@ de session est renouvelé et chaque requête d'écriture doit présenter le jeto
   <tr><td>Double authentification</td><td>TOTP (30 s, 6 chiffres), activation confirmée par un code et mot de passe redemandé ; 10 codes de secours de 50 bits, conservés en SHA-256, à usage unique ; 5 codes faux ferment la session (<code>Security/TwoFactorHandler.php</code>).</td></tr>
   <tr><td>Sessions</td><td>Cookie HttpOnly, SameSite=Strict, Secure et préfixe <code>__Host-</code> derrière un proxy HTTPS déclaré ; <code>use_strict_mode</code> ; identifiant renouvelé à la connexion ; fichiers de session dans le volume.</td></tr>
   <tr><td>Anti-CSRF</td><td>Jeton aléatoire de 256 bits en session, renvoyé par l'interface dans l'en-tête <code>X-XSRF-TOKEN</code> et comparé en temps constant (<code>Security/CsrfSubscriber.php</code>).</td></tr>
+  <tr><td>Connexion Keycloak (facultative, ADR 0012)</td><td>OpenID Connect, client confidentiel, <em>authorization code</em> + PKCE S256 ; émetteur contrôlé dans le document de découverte ; jeton d'identité RS256 vérifié avec la JWKS (<code>iss</code>, <code>aud</code>, <code>azp</code>, <code>exp</code>, <code>iat</code>, <code>nonce</code>), rôles lus dans ce jeton ou dans le jeton d'accès vérifié de la même façon. State, nonce et vérificateur dans un cookie chiffré (<code>sas_oidc</code>, SameSite=Lax, 10 min, usage unique) ; identifiant de session renouvelé au retour. Compte retrouvé par <code>sub</code>, jamais rattaché à un compte local du même nom ; rôle recalculé à chaque connexion, refus sans rôle ; ni mot de passe ni double authentification dans Lupa (<code>Security/SsoLoginPolicy.php</code>, <code>shared/src/Sso</code>). Connexion locale désactivable, rétablie par <code>app:sso:disable</code>.</td></tr>
   <tr><td>Installation</td><td>Code d'installation de 12 caractères aléatoires, affiché dans les journaux du serveur, conservé en SHA-256, à usage unique, valable tant qu'aucun compte n'existe.</td></tr>
 </table>
 
@@ -257,6 +258,7 @@ exactement ce que Rémus produit.</p>
   <tr><td>Clé de signature de Rémus</td><td>Ed25519, créée au premier démarrage, fichier <code>identity/secret.key</code> écrit avec un masque 077 dans le volume ; réinstallation possible avec <code>REMUS_SIGNING_KEY</code>.</td></tr>
   <tr><td>Clé de signature des dépôts apt de Romulus</td><td>OpenPGP Ed25519 générée par Romulus, fichier en mode 0600 ; les postes vérifient les index avec la clé publique.</td></tr>
   <tr><td>Identifiants des dépôts privés</td><td>Chiffrés avec <code>sodium_crypto_secretbox</code> (XSalsa20-Poly1305), clé dérivée par BLAKE2b de la clé de Rémus ; jamais renvoyés par l'API.</td></tr>
+  <tr><td>Secret du client Keycloak</td><td>Chiffré comme les identifiants du stockage S3 ; jamais renvoyé par l'API ; réglages réservés aux administrateurs.</td></tr>
   <tr><td>Identifiants du stockage S3</td><td>Clé secrète chiffrée de la même façon (clé dérivée de la clé de Rémus sur Rémus, du secret de l'application sur Romulus) ; jamais renvoyée par l'API ; réglages réservés aux administrateurs.</td></tr>
   <tr><td>Secret de l'application</td><td>Généré au premier démarrage et conservé dans le volume, ou fourni par fichier (Docker secrets).</td></tr>
   <tr><td>Secrets TOTP</td><td>En base, non chiffrés (voir R8).</td></tr>
@@ -278,7 +280,7 @@ exactement ce que Rémus produit.</p>
   <li><strong>Mises à jour</strong> : images Alpine mises à jour à la construction (<code>apk upgrade</code>) ;
   Dependabot hebdomadaire avec délai de sept jours pour les nouvelles versions.</li>
   <li><strong>Intégration continue</strong> (bloquante) : PHPStan au niveau maximal avec ligne de base, PHP-CS-Fixer,
-  PHPUnit (≈ 250 tests dont contrôle d'accès par rôle, contrat du bundle, rollback d'export), ESLint avec règles de
+  PHPUnit (≈ 280 tests dont contrôle d'accès par rôle, contrat du bundle, rollback d'export), ESLint avec règles de
   sécurité, Prettier, <code>composer audit</code>, <code>npm audit</code>, Semgrep (PHP, TypeScript, OWASP Top 10),
   gitleaks, Trivy sur les images (HIGH et CRITICAL corrigibles) ; actions GitHub épinglées par empreinte de commit.</li>
   <li><strong>Décisions</strong> : chaque écart assumé aux règles de sécurité est documenté dans un ADR (docs/adr).</li>
@@ -323,12 +325,12 @@ l'exploitant. La criticité combine l'impact et la probabilité dans un déploie
   <rect x="315" y="215" width="210" height="45" fill="#dfe3e6"/>
   <rect x="525" y="215" width="220" height="45" fill="#f2d48a"/>
   <g font-weight="bold" font-size="12">
-    <text x="210" y="57" text-anchor="middle" fill="#fff">R3 · R18</text>
+    <text x="210" y="57" text-anchor="middle" fill="#fff">R3 · R18 · R19</text>
     <text x="420" y="57" text-anchor="middle" fill="#fff">R1 · R2</text>
     <text x="420" y="122" text-anchor="middle">R4 · R5</text>
     <text x="210" y="122" text-anchor="middle">R6</text>
     <text x="420" y="187" text-anchor="middle">R7</text>
-    <text x="210" y="187" text-anchor="middle">R8 · R10 · R11 · R16</text>
+    <text x="210" y="187" text-anchor="middle">R8 · R10 · R11 · R16 · R20</text>
     <text x="420" y="242" text-anchor="middle">R9 · R12 · R17</text>
     <text x="210" y="242" text-anchor="middle">R13 · R14 · R15</text>
   </g>
@@ -342,8 +344,8 @@ l'exploitant. La criticité combine l'impact et la probabilité dans un déploie
 ses conséquences (verticale) et sa probabilité dans un déploiement documenté (horizontale) ; la couleur de la case
 donne la criticité. Les deux risques les plus importants (R1, R2) ne tiennent pas à un défaut du code mais à la
 nature de la fonction (faire entrer des logiciels tiers) et à la configuration réseau par défaut ; R3, d'impact
-maximal, reste peu probable si le serveur Rémus est protégé ; R18, de même gravité, ne concerne que les déploiements
-de Romulus avec un stockage S3. Les fiches suivantes détaillent chaque risque.</figcaption>
+maximal, reste peu probable si le serveur Rémus est protégé ; R18 et R19, de même gravité, ne concernent que les déploiements
+de Romulus avec un stockage S3, et ceux qui utilisent Keycloak. Les fiches suivantes détaillent chaque risque.</figcaption>
 </figure>
 
 <div class="risk"><h3>R1 — Paquet malveillant ou compromis collecté et servi <span class="lvl elevee">Élevée</span></h3>
@@ -415,7 +417,8 @@ privés que si leur diffusion à tout le réseau isolé est acceptable.</p></div
 les téléphones sont souvent interdits en zone isolée. <strong>Risques encourus.</strong> Un mot de passe
 administrateur deviné ou volé suffit à approuver un collecteur ou lever une interdiction.
 <strong>Recommandé.</strong> Activer la double authentification sur tous les comptes administrateurs (application
-ou clé TOTP matérielle), mots de passe longs et uniques.</p></div>
+ou clé TOTP matérielle), mots de passe longs et uniques. Comptes Keycloak : l'imposer dans Keycloak (action
+requise <em>Configure OTP</em> pour le groupe administrateurs) ; Lupa ne peut pas le vérifier.</p></div>
 
 <div class="risk"><h3>R7 — Alertes de sécurité partielles et figées à l'export <span class="lvl moyenne">Moyenne</span></h3>
 <p class="meta">Impact important · probabilité moyenne · limite fonctionnelle</p>
@@ -502,6 +505,29 @@ dans la zone isolée, identifiants propres à Romulus, seul autorisé à écrire
 si le service le permet ; journaux d'accès du stockage surveillés ; en cas de doute, compartiment neuf et réimport
 d'un export complet (politique de sécurité, section 6). Une vérification d'empreinte à la lecture est à l'étude.</p></div>
 
+<div class="risk"><h3>R19 — Compromission ou mauvaise configuration de Keycloak <span class="lvl elevee">Élevée</span></h3>
+<p class="meta">Impact critique · probabilité faible · seulement si la connexion Keycloak est activée (ADR 0012)</p>
+<p><strong>Description.</strong> Avec Keycloak, les droits dans Lupa découlent des rôles Keycloak, recalculés à
+chaque connexion. Quiconque administre le domaine Keycloak, ou un compte Keycloak titulaire de
+<code>lupa-admin</code>, dispose des droits d'administrateur de Lupa.</p>
+<p><strong>Scénario.</strong> Un compte d'administration Keycloak est compromis, ou un groupe donnant
+<code>lupa-admin</code> est attribué trop largement ; l'attaquant se connecte à Romulus et approuve son propre
+collecteur, ou lève une quarantaine.</p>
+<p><strong>Risques encourus.</strong> Introduction de logiciels dans le réseau isolé (voir R3), modification des
+réglages et des comptes.</p>
+<p><strong>En place.</strong> Jeton vérifié entièrement, client confidentiel avec PKCE, refus sans rôle, compte
+local jamais rattaché, journal d'audit des connexions Keycloak avec le rôle obtenu, connexion désactivable en
+urgence (<code>app:sso:disable</code>). <strong>Recommandé.</strong> Double authentification pour les
+administrateurs Keycloak et les membres du groupe administrateurs Lupa ; attribution des rôles par groupes, par peu
+de personnes ; client et rôles distincts pour Rémus et Romulus ; Keycloak de Romulus dans la zone isolée ;
+alertes sur les connexions avec le rôle administrateur.</p></div>
+
+<div class="risk"><h3>R20 — Session ouverte après le retrait d'un rôle Keycloak <span class="lvl faible">Faible</span></h3>
+<p class="meta">Impact important · probabilité faible · conception</p>
+<p>Le rôle est lu à la connexion : une personne dont le rôle est retiré dans Keycloak garde sa session Lupa jusqu'à
+la déconnexion ou l'expiration de la session. <strong>Recommandé.</strong> Au départ d'une personne, supprimer aussi
+son compte dans Lupa (Comptes), ce qui ferme sa session à la requête suivante.</p></div>
+
 <h2 id="synthese">9. Synthèse des recommandations</h2>
 <table>
   <tr><th style="width:8%">Priorité</th><th>Mesure</th><th style="width:18%">Risques</th></tr>
@@ -513,6 +539,7 @@ d'un export complet (politique de sécurité, section 6). Une vérification d'em
   <tr><td>6</td><td>Collecte et conservation des journaux, alertes</td><td>R9</td></tr>
   <tr><td>7</td><td>Chiffrement des disques et des sauvegardes</td><td>R8</td></tr>
   <tr><td>8</td><td>Stockage S3 : compartiment dédié, écriture réservée à l'application, versionnage, journaux d'accès</td><td>R18, R8</td></tr>
+  <tr><td>9</td><td>Keycloak : double authentification des administrateurs, rôles attribués par groupes et par peu de personnes, comptes supprimés dans Lupa au départ des personnes</td><td>R19, R20, R6</td></tr>
 </table>
 
 </body>

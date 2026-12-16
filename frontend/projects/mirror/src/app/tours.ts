@@ -99,7 +99,7 @@ export const MIRROR_TOURS: Tour[] = [
       {
         target: 'onglets',
         title: 'Rubriques',
-        text: 'Les collecteurs dont les bundles sont acceptés, la liste noire et sa quarantaine, le stockage (disque ou S3, pour les administrateurs) et la version de Romulus.',
+        text: 'Les collecteurs dont les bundles sont acceptés, la liste noire et sa quarantaine, le stockage (disque ou S3) et la connexion avec Keycloak (administrateurs), et la version de Romulus.',
       },
     ],
   },

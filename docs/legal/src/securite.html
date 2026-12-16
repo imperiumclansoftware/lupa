@@ -14,8 +14,8 @@
   déploiement de Lupa. Les mécanismes techniques et les risques résiduels sont détaillés dans la politique de
   sécurité détaillée.</p>
   <dl>
-    <dt>Version du document</dt><dd class="version">Version 1.2 — 1er décembre 2026</dd>
-    <dt>S'applique à</dt><dd>Lupa 1.8.0 et versions suivantes</dd>
+    <dt>Version du document</dt><dd class="version">Version 1.3 — 16 décembre 2026</dd>
+    <dt>S'applique à</dt><dd>Lupa 1.9.0 et versions suivantes</dd>
     <dt>Éditeur</dt><dd>Imperium Clan Software</dd>
     <dt>Public</dt><dd>Administrateurs de Rémus et de Romulus, responsable de la sécurité de l'organisation</dd>
     <dt>Révision</dt><dd>Annuelle, et à chaque version de Lupa</dd>
@@ -115,7 +115,7 @@ collecteurs</strong> sur Romulus.</figcaption>
   <tr><th style="width:22%">Rôle</th><th style="width:38%">Droits dans Lupa</th><th>Responsabilités</th></tr>
   <tr><td>Lecteur</td><td>Consulte listes, paquets, alertes, historique</td><td>Signale tout paquet ou comportement suspect</td></tr>
   <tr><td>Opérateur</td><td>En plus : listes, mises à jour, analyses, vérification d'intégrité, exports (Rémus) ; imports de collecteurs déjà approuvés (Romulus)</td><td>Transporte les bundles selon la procédure ; vérifie le résultat des imports</td></tr>
-  <tr><td>Administrateur</td><td>En plus : comptes, réglages, liste noire, dépôts sources (privés, apt et dnf tiers), distributions personnalisées, stockage S3, clés de confiance, approbation d'un nouveau collecteur</td><td>Applique cette politique ; revoit comptes et journaux ; active la double authentification sur son compte</td></tr>
+  <tr><td>Administrateur</td><td>En plus : comptes, réglages, liste noire, dépôts sources (privés, apt et dnf tiers), distributions personnalisées, stockage S3, connexion Keycloak, clés de confiance, approbation d'un nouveau collecteur</td><td>Applique cette politique ; revoit comptes et journaux ; active la double authentification sur son compte</td></tr>
   <tr><td>Exploitant (hors application)</td><td>Accès aux serveurs, volumes et sauvegardes</td><td>Mises à jour, HTTPS, sauvegarde de la clé de signature, collecte et conservation des journaux</td></tr>
 </table>
 <div class="note"><p>Séparer les rôles réduit l'impact d'un compte compromis : un opérateur ne peut ni approuver un
@@ -132,6 +132,11 @@ distincts ; une même personne peut être opératrice sur Rémus et lectrice sur
   <li><strong>Double authentification activée par tous les administrateurs</strong> partout où un téléphone ou une
   clé TOTP matérielle est admis ; codes de secours rangés hors ligne.</li>
   <li>Revue des comptes et des rôles au moins tous les trois mois, et au départ de chaque personne.</li>
+  <li>Connexion avec Keycloak : rôles Lupa attribués par groupes, par un nombre restreint d'administrateurs
+  Keycloak ; double authentification imposée dans Keycloak à tout membre du groupe administrateurs ; client
+  confidentiel en <em>Standard flow</em> seul, avec PKCE S256. Un accès se retire dans Keycloak (effet à la
+  connexion suivante) et, pour couper une session ouverte, en supprimant aussi le compte dans Lupa. La connexion
+  locale n'est désactivée qu'après un essai réussi avec un compte Keycloak administrateur.</li>
 </ul>
 <h3>5.2 Clé de signature et approbation des collecteurs</h3>
 <ul>
@@ -217,6 +222,8 @@ ci-dessous précisent les actions propres à Lupa.</figcaption>
   <tr><td>Serveur Rémus compromis</td><td>Considérer la clé de signature comme connue de l'attaquant. Sur Romulus, retirer la clé de ce collecteur des clés de confiance : plus aucun bundle signé avec elle n'est accepté. Réinstaller Rémus sur un système sain avec une <strong>nouvelle</strong> clé, faire un export complet, l'approuver sur Romulus après comparaison de l'empreinte, et vérifier les bundles importés depuis la date présumée de compromission.</td></tr>
   <tr><td>Serveur Romulus compromis</td><td>Isoler le serveur, réinstaller, restaurer la configuration, réimporter un export complet ; vérifier les paquets installés par les postes depuis la date présumée.</td></tr>
   <tr><td>Stockage S3 de Romulus modifié ou soupçonné</td><td>Révoquer ses identifiants ; arrêter Romulus ou couper l'accès des postes ; repartir d'un compartiment neuf et réimporter un export complet (chaque fichier est recopié et vérifié) ; vérifier les paquets installés par les postes depuis la date présumée.</td></tr>
+  <tr><td>Keycloak indisponible</td><td>Sur le serveur, <code>php bin/console app:sso:disable</code> rétablit la connexion par mot de passe des comptes locaux ; la réactiver dans Réglages › Authentification une fois Keycloak rétabli.</td></tr>
+  <tr><td>Keycloak compromis ou rôle Lupa attribué à tort</td><td>Désactiver la connexion Keycloak (commande ci-dessus), retirer les rôles et supprimer dans Lupa les comptes concernés ; examiner le journal d'audit (« Connexion par Keycloak », rôles obtenus) et, sur Romulus, les collecteurs approuvés et levées de quarantaine depuis la date présumée.</td></tr>
   <tr><td>Perte d'un support de transport</td><td>Le contenu est signé et ne peut pas être modifié sans détection ; il peut toutefois contenir des paquets internes. Évaluer la sensibilité des listes exportées et en informer le responsable de la sécurité.</td></tr>
 </table>
 
