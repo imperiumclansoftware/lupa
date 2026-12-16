@@ -13,8 +13,8 @@
   <p class="lead">Pile logicielle, mécanismes de sécurité mis en œuvre dans le code, et failles ou risques
   résiduels classés par criticité, avec les risques encourus et les mesures recommandées.</p>
   <dl>
-    <dt>Version du document</dt><dd class="version">Version 1.3 — 16 décembre 2026</dd>
-    <dt>État du code</dt><dd>Lupa 1.9.0 (Symfony 8.1.15, PHP 8.4.27, Angular 22.2)</dd>
+    <dt>Version du document</dt><dd class="version">Version 1.4 — 16 décembre 2026</dd>
+    <dt>État du code</dt><dd>Lupa 1.9.1 (Symfony 8.1.15, PHP 8.4.28, FrankenPHP 1.14.1, Angular 22.2)</dd>
     <dt>Éditeur</dt><dd>Imperium Clan Software</dd>
     <dt>Public</dt><dd>Administrateurs, responsable de la sécurité, auditeurs</dd>
     <dt>Documents liés</dt><dd>Politique de sécurité ; décisions d'architecture (docs/adr du dépôt)</dd>
@@ -99,7 +99,7 @@ et sessions. Un worker exécute les tâches longues. Seule l'image de Rémus emb
 </figure>
 <table>
   <tr><th style="width:30%">Composant</th><th style="width:18%">Version</th><th>Rôle</th></tr>
-  <tr><td>PHP / FrankenPHP (Caddy)</td><td>8.4.27 / 1.13.5</td><td>Exécution de l'application, serveur HTTP, en-têtes</td></tr>
+  <tr><td>PHP / FrankenPHP (Caddy)</td><td>8.4.28 / 1.14.1 (Alpine 3.25)</td><td>Exécution de l'application, serveur HTTP, en-têtes</td></tr>
   <tr><td>Symfony (FrameworkBundle, SecurityBundle, Messenger, HttpClient, Lock, RateLimiter)</td><td>8.1.15</td><td>Cadre applicatif, authentification, tâches de fond, verrous, limitation</td></tr>
   <tr><td>Doctrine ORM / DBAL / Migrations</td><td>3.8.0 / 4.6.0 / 4.0</td><td>Persistance SQLite, requêtes paramétrées, migrations de schéma</td></tr>
   <tr><td>scheb/2fa-bundle, -totp, -backup-code ; spomky-labs/otphp</td><td>8.7.0 ; 11.5.1</td><td>Double authentification TOTP et codes de secours</td></tr>
@@ -471,7 +471,10 @@ les volumes. Une évasion du conteneur donne les droits de cet utilisateur, pas 
 <div class="risk"><h3>R15 — Composant vulnérable connu non exploitable <span class="lvl faible">Faible</span></h3>
 <p class="meta">Impact limité · probabilité faible</p>
 <p>pip 26.3 embarque une copie de setuptools concernée par CVE-2025-47273 ; la fonction vulnérable n'est pas
-présente dans cette copie (exception documentée pour Trivy). Une ligne de base PHPStan masque des imprécisions de
+présente dans cette copie (exception documentée pour Trivy). FrankenPHP 1.14.1, dernière version, embarque
+golang.org/x/net 0.63, concerné par CVE-2026-97044 et CVE-2026-97047 (corrigés en 0.64) : dénis de service par un
+nom d'hôte Unicode très long ou par les en-têtes de fin d'un serveur amont dans le proxy inverse de Go, que Lupa
+n'utilise pas ; exceptions documentées pour Trivy, à retirer à la version suivante de FrankenPHP. Une ligne de base PHPStan masque des imprécisions de
 typage anciennes, sans faille connue ; elle ne peut que décroître (ADR 0008).</p></div>
 
 <div class="risk"><h3>R16 — Code d'installation dans les journaux <span class="lvl faible">Faible</span></h3>

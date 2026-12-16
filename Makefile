@@ -101,9 +101,9 @@ DOCKERHUB_USER ?= iemperor
 REMUS_IMAGE := docker.io/$(DOCKERHUB_USER)/remus
 ROMULUS_IMAGE := docker.io/$(DOCKERHUB_USER)/romulus
 
-images: ## Construit les deux images (make images VERSION=1.0.0)
-	docker build --pull -f docker/prod/Dockerfile --target collector --build-arg APP_VERSION=$(VERSION) -t $(REMUS_IMAGE):$(VERSION) -t $(REMUS_IMAGE):latest .
-	docker build --pull -f docker/prod/Dockerfile --target mirror --build-arg APP_VERSION=$(VERSION) -t $(ROMULUS_IMAGE):$(VERSION) -t $(ROMULUS_IMAGE):latest .
+images: ## Construit les deux images sans cache, correctifs Alpine compris (make images VERSION=1.0.0)
+	docker build --pull --no-cache -f docker/prod/Dockerfile --target collector --build-arg APP_VERSION=$(VERSION) -t $(REMUS_IMAGE):$(VERSION) -t $(REMUS_IMAGE):latest .
+	docker build --pull --no-cache -f docker/prod/Dockerfile --target mirror --build-arg APP_VERSION=$(VERSION) -t $(ROMULUS_IMAGE):$(VERSION) -t $(ROMULUS_IMAGE):latest .
 
 push: images ## Publie les deux images sur Docker Hub (après « docker login »)
 	docker push $(REMUS_IMAGE):$(VERSION)

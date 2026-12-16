@@ -1,3 +1,9 @@
 # setuptools vendu dans pip (/opt/pip, image Rémus) : pip 26.3, dernière version, embarque encore cette
 # copie. La faille touche PackageIndex.download (easy_install), absent de la copie de pip et jamais appelé.
 CVE-2025-47273
+# golang.org/x/net v0.63 compilé dans FrankenPHP 1.14.1 (dernière version, déc. 2026) ; corrigé en 0.64, à retirer
+# dès qu'une version de FrankenPHP l'embarque. Dénis de service seulement : IDNA (noms d'hôte Unicode très longs)
+# et trailers en nombre d'un serveur amont dans httputil.ReverseProxy, que Lupa n'utilise pas (Caddy passe la main
+# à PHP par FrankenPHP, sans proxy inverse).
+CVE-2026-97044
+CVE-2026-97047
