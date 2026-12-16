@@ -82,8 +82,10 @@ import { installCommand } from '../clients';
               @for (v of vulnerable(); track v.id) {
                 <li>
                   <div class="row">
-                    <span class="mono">{{ v.version }}</span
-                    ><sas-severity [severity]="v.severity" [count]="v.vulnerabilities.length" />
+                    <span class="mono">{{ v.version }}</span><sas-severity
+                      [severity]="v.severity"
+                      [count]="v.vulnerabilities.length"
+                    />
                     @if (v.auditedAt) {
                       <span class="subtle">analysé {{ v.auditedAt | relative }}</span>
                     }

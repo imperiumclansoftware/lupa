@@ -47,20 +47,20 @@ import { MirrorApi, Overview } from '../api';
           </div>
           <div class="hero-stats">
             <div>
-              <strong>{{ totalPackages().toLocaleString('fr-FR') }}</strong
-              ><span>paquets servis</span>
+              <strong>{{ totalPackages().toLocaleString('fr-FR') }}</strong><span
+                >paquets servis</span
+              >
             </div>
             <div>
-              <strong>{{ d.storage.size | bytes }}</strong
-              ><span>stockés</span>
+              <strong>{{ d.storage.size | bytes }}</strong><span>stockés</span>
             </div>
             <div>
-              <strong>{{ d.lastImport ? 'n° ' + d.lastImport.sequence : '—' }}</strong
-              ><span>dernier bundle</span>
+              <strong>{{ d.lastImport ? 'n° ' + d.lastImport.sequence : '—' }}</strong><span
+                >dernier bundle</span
+              >
             </div>
             <div>
-              <strong>{{ d.trustedKeys }}</strong
-              ><span>collecteur(s) approuvé(s)</span>
+              <strong>{{ d.trustedKeys }}</strong><span>collecteur(s) approuvé(s)</span>
             </div>
           </div>
           <div class="actions">

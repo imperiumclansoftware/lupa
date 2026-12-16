@@ -116,8 +116,7 @@ interface Upload {
           <p class="card-body subtle unreadable">
             Non parcourus (droits) :
             @for (u of inbox()?.unreadable ?? []; track u.path; let last = $last) {
-              <code>{{ u.path }}</code
-              >{{ last ? '' : ', ' }}
+              <code>{{ u.path }}</code>{{ last ? '' : ', ' }}
             }
           </p>
         }
@@ -154,8 +153,8 @@ interface Upload {
                 @if (item.report; as r) {
                   <p class="muted">
                     {{ r.artifactCount | plural: 'paquet' }} ({{ summary(item) }}) ·
-                    {{ r.size | bytes }} · de <strong>{{ r.collector.name }}</strong
-                    >, {{ r.createdAt | relative }}
+                    {{ r.size | bytes }} · de <strong>{{ r.collector.name }}</strong>,
+                    {{ r.createdAt | relative }}
                     @if (item.parts.length > 1) {
                       · {{ item.parts.length }} parties
                     }
@@ -171,8 +170,7 @@ interface Upload {
                   } @else if (!r.collector.trusted) {
                     <div class="alert alert-warn">
                       <sas-icon name="key" />Collecteur inconnu : approuvez sa clé avant d’importer
-                      (empreinte <span class="mono">{{ r.collector.fingerprint }}</span
-                      >).
+                      (empreinte <span class="mono">{{ r.collector.fingerprint }}</span>).
                     </div>
                   } @else if (!r.signatureValid) {
                     <div class="alert alert-danger">
@@ -363,8 +361,8 @@ interface Upload {
     <sas-dialog heading="Approuver ce collecteur ?">
       @if (trusting(); as item) {
         <p>
-          Ce bundle est signé par <strong>{{ item.report?.collector?.name }}</strong
-          >, que ce miroir ne connaît pas encore.
+          Ce bundle est signé par <strong>{{ item.report?.collector?.name }}</strong>, que ce miroir
+          ne connaît pas encore.
         </p>
         <p class="muted">
           Vérifiez que l’empreinte ci-dessous est <strong>identique</strong> à celle affichée dans

@@ -19,8 +19,7 @@ interface Snippet {
           <h1>Utilisation</h1>
           <p>
             Configuration des postes du réseau isolé. Les adresses ci-dessous utilisent
-            <code>{{ m.base }}</code
-            >, l’adresse par laquelle vous consultez ce miroir.
+            <code>{{ m.base }}</code>, l’adresse par laquelle vous consultez ce miroir.
           </p>
         </div>
       </header>

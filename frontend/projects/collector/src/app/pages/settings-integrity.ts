@@ -124,8 +124,9 @@ const PROBLEMS: Record<IntegrityItem['files'][number]['problem'], string> = {
                       @if (item.lists.length) {
                         <div class="subtle">
                           @for (l of item.lists; track l.id; let last = $last) {
-                            <a [routerLink]="['/listes', l.id]">{{ l.name }}</a
-                            >{{ last ? '' : ', ' }}
+                            <a [routerLink]="['/listes', l.id]">{{ l.name }}</a>{{
+                              last ? '' : ', '
+                            }}
                           }
                         </div>
                       }

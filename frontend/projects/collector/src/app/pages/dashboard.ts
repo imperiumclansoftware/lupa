@@ -75,20 +75,22 @@ import { CollectorApi, Overview } from '../api';
           </div>
           <div class="hero-stats">
             <div>
-              <strong>{{ totalArtifacts().toLocaleString('fr-FR') }}</strong
-              ><span>paquets collectés</span>
+              <strong>{{ totalArtifacts().toLocaleString('fr-FR') }}</strong><span
+                >paquets collectés</span
+              >
             </div>
             <div>
-              <strong>{{ pendingTotal().toLocaleString('fr-FR') }}</strong
-              ><span>à transporter</span>
+              <strong>{{ pendingTotal().toLocaleString('fr-FR') }}</strong><span
+                >à transporter</span
+              >
             </div>
             <div>
-              <strong>{{ d.storage.size | bytes }}</strong
-              ><span>stockés</span>
+              <strong>{{ d.storage.size | bytes }}</strong><span>stockés</span>
             </div>
             <div>
-              <strong>{{ d.lastExport ? 'n° ' + d.lastExport.sequence : '—' }}</strong
-              ><span>dernier bundle</span>
+              <strong>{{ d.lastExport ? 'n° ' + d.lastExport.sequence : '—' }}</strong><span
+                >dernier bundle</span
+              >
             </div>
           </div>
           <div class="actions">
@@ -176,8 +178,7 @@ import { CollectorApi, Overview } from '../api';
                   ><span class="badge">{{ e.full ? 'Complet' : 'Nouveautés' }}</span>
                 </div>
                 <p>
-                  <strong>{{ e.artifactCount | plural: 'paquet' }}</strong
-                  >, {{ e.size | bytes }}
+                  <strong>{{ e.artifactCount | plural: 'paquet' }}</strong>, {{ e.size | bytes }}
                 </p>
                 <p class="subtle">
                   {{ e.createdAt | relative }} · <code>{{ e.baseName }}</code>
