@@ -4,6 +4,7 @@ import {
   AboutCard,
   CopyButton,
   Icon,
+  SsoSettings,
   StorageSettings,
   Toasts,
   errorMessage,
@@ -26,6 +27,7 @@ import { SettingsSources } from './settings-sources';
     SettingsSources,
     SettingsDistributions,
     SettingsIntegrity,
+    SsoSettings,
     StorageSettings,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -148,6 +150,12 @@ import { SettingsSources } from './settings-sources';
             </section>
             <sas-settings-integrity />
           }
+          @case ('auth') {
+            <sas-sso-settings
+              app="Rémus"
+              disableCommand="docker exec remus php bin/console app:sso:disable"
+            />
+          }
           @case ('about') {
             <sas-about />
           }
@@ -188,18 +196,29 @@ export default class Settings implements OnInit {
     'distributions',
     'blacklist',
     'storage',
+    'auth',
     'about',
   ] as const);
   protected readonly tab = this.routed.tab;
   protected readonly select = this.routed.select;
-  protected readonly tabs = [
-    { id: 'general' as const, label: 'Général', icon: 'settings' },
-    { id: 'sources' as const, label: 'Dépôts sources', icon: 'globe' },
-    { id: 'distributions' as const, label: 'Distributions', icon: 'package' },
-    { id: 'blacklist' as const, label: 'Liste noire', icon: 'lock' },
-    { id: 'storage' as const, label: 'Stockage', icon: 'hdd' },
-    { id: 'about' as const, label: 'À propos', icon: 'file' },
-  ];
+  /** Authentification (Keycloak) : administrateurs seulement (l'API le leur réserve) */
+  protected get tabs(): {
+    id: 'general' | 'sources' | 'distributions' | 'blacklist' | 'storage' | 'auth' | 'about';
+    label: string;
+    icon: string;
+  }[] {
+    return [
+      { id: 'general', label: 'Général', icon: 'settings' },
+      { id: 'sources', label: 'Dépôts sources', icon: 'globe' },
+      { id: 'distributions', label: 'Distributions', icon: 'package' },
+      { id: 'blacklist', label: 'Liste noire', icon: 'lock' },
+      { id: 'storage', label: 'Stockage', icon: 'hdd' },
+      ...(this.auth.can('admin')
+        ? [{ id: 'auth' as const, label: 'Authentification', icon: 'key' }]
+        : []),
+      { id: 'about', label: 'À propos', icon: 'file' },
+    ];
+  }
   private readonly toasts = inject(Toasts);
   protected readonly identity = signal<Identity | null>(null);
   protected readonly exportDir = signal('');

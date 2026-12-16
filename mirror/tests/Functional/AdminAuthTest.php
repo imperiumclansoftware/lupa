@@ -19,7 +19,7 @@ final class AdminAuthTest extends MirrorWebTestCase
 
         $this->client->request('GET', '/api/session');
         self::assertResponseIsSuccessful();
-        self::assertSame(['user' => null, 'twoFactor' => false, 'setupRequired' => true], $this->json());
+        self::assertSame(['user' => null, 'twoFactor' => false, 'setupRequired' => true, 'sso' => ['enabled' => false, 'label' => 'Keycloak', 'localLogin' => true]], $this->json());
     }
 
     public function testJsonLoginOpensSession(): void

@@ -43,3 +43,6 @@ services:
         arguments: { $tempDir: '%env(STORAGE_DIR)%/tmp' }
     Sas\Bundle\SecretSealer: '@App\Source\SecretBox'
     Sas\Bundle\BlobMigration: ~
+    # Connexion avec Keycloak (Réglages › Authentification, ADR 0012)
+    Sas\Bundle\Sso\SsoSettings: ~
+    Sas\Bundle\Sso\OidcClient: ~

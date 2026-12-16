@@ -43,6 +43,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     #[ORM\Column(type: Types::JSON, options: ['default' => '[]'])]
     private array $seenTours = [];
 
+    /**
+     * Compte Keycloak (ADR 0012) : identifiant « sub » de l'émetteur ; null = compte local. Mot de passe,
+     * double authentification et rôle sont alors gérés par Keycloak.
+     */
+    #[ORM\Column(length: 128, unique: true, nullable: true)]
+    private ?string $ssoSubject = null;
+
     public function __construct(string $username, Role $role = Role::Admin)
     {
         $this->id = Uuid::v7();
@@ -53,6 +60,31 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFact
     public function getId(): Uuid
     {
         return $this->id;
+    }
+
+    /** Compte créé à la première connexion Keycloak ; le mot de passe reste vide (connexion locale impossible) */
+    public static function fromSso(string $subject, string $username, Role $role): self
+    {
+        $user = new self($username, $role);
+        $user->ssoSubject = $subject;
+
+        return $user;
+    }
+
+    public function isSso(): bool
+    {
+        return null !== $this->ssoSubject;
+    }
+
+    public function getSsoSubject(): ?string
+    {
+        return $this->ssoSubject;
+    }
+
+    /** Nom modifié dans Keycloak (le compte reste rattaché au même « sub ») */
+    public function renameFromSso(string $username): void
+    {
+        $this->username = $username;
     }
 
     public function getUsername(): string

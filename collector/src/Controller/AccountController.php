@@ -125,6 +125,9 @@ final class AccountController
 
     private function checkPassword(User $user, string $password, Request $request): void
     {
+        if ($user->isSso()) {
+            throw new \Symfony\Component\HttpKernel\Exception\ConflictHttpException('Compte Keycloak : le mot de passe et la double authentification se gèrent dans Keycloak.');
+        }
         if (!$this->hasher->isPasswordValid($user, $password)) {
             $this->audit->warning('Mot de passe actuel refusé', AuditSubscriber::context($request, $user->getUsername()));
 

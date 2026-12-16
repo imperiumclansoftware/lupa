@@ -47,6 +47,8 @@ security:
     # Refus par défaut ; écriture réservée aux opérateurs, comptes aux administrateurs (ADR 0010)
     access_control:
         - { path: ^/api/(login|logout|session|setup)$, roles: PUBLIC_ACCESS }
+        # Connexion avec Keycloak : départ et retour (ADR 0012)
+        - { path: ^/api/auth/oidc(/callback)?$, methods: [GET], roles: PUBLIC_ACCESS }
         - { path: ^/api/2fa/check$, roles: IS_AUTHENTICATED_2FA_IN_PROGRESS }
         - { path: ^/api/account(/|$), roles: ROLE_READER }
         - { path: ^/api/users(/|$), roles: ROLE_ADMIN }

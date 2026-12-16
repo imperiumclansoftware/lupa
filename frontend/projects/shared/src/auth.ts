@@ -17,12 +17,23 @@ export interface SessionUser {
   backupCodes: number;
   /** Visites guidées déjà vues (identifiants) */
   seenTours: string[];
+  /** Compte Keycloak : mot de passe, double authentification et rôle gérés par Keycloak (ADR 0012) */
+  sso: boolean;
+}
+
+/** Connexion avec Keycloak telle que l'écran de connexion la propose */
+export interface SsoLogin {
+  enabled: boolean;
+  label: string;
+  /** Connexion par identifiant et mot de passe de Lupa encore permise */
+  localLogin: boolean;
 }
 
 interface Session {
   user: SessionUser | null;
   twoFactor?: boolean;
   setupRequired?: boolean;
+  sso?: SsoLogin;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -34,6 +45,7 @@ export class Auth {
   readonly setupRequired = signal(false);
   /** Mot de passe accepté, code de double authentification attendu */
   readonly twoFactorPending = signal(false);
+  readonly sso = signal<SsoLogin>({ enabled: false, label: 'Keycloak', localLogin: true });
 
   async load(force = false): Promise<SessionUser | null> {
     if (!this.loaded || force) {
@@ -41,6 +53,7 @@ export class Auth {
       this.user.set(session.user);
       this.twoFactorPending.set(!!session.twoFactor);
       this.setupRequired.set(!!session.setupRequired);
+      if (session.sso) this.sso.set(session.sso);
       this.loaded = true;
     }
     return this.user();
@@ -93,11 +106,19 @@ export class Auth {
     this.user.set(user);
   }
 
+  /** Session Keycloak : le navigateur passe ensuite par la déconnexion de Keycloak, qui revient sur /connexion. */
   async logout(): Promise<void> {
+    let logoutUrl: string | null | undefined;
     try {
-      await firstValueFrom(this.http.post('/api/logout', {}, { responseType: 'text' }));
+      const result = await firstValueFrom(
+        this.http.post<{ logoutUrl?: string | null }>('/api/logout', {}),
+      );
+      logoutUrl = result?.logoutUrl ?? null;
     } finally {
       this.expire();
+    }
+    if (logoutUrl && /^https?:\/\//.test(logoutUrl)) {
+      globalThis.location.assign(logoutUrl);
     }
   }
 

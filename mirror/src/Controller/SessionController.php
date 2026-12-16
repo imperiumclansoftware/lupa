@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Security\UserView;
 use App\Setup\SetupToken;
+use Sas\Bundle\Sso\SsoSettings;
 use Scheb\TwoFactorBundle\Security\Authentication\Token\TwoFactorTokenInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -17,7 +18,7 @@ final class SessionController
      * celui du code de double authentification (twoFactor) ou l'assistant d'installation.
      */
     #[Route('/api/session', methods: ['GET'])]
-    public function session(Security $security, SetupToken $setup): JsonResponse
+    public function session(Security $security, SetupToken $setup, SsoSettings $sso): JsonResponse
     {
         $token = $security->getToken();
         $pending = $token instanceof TwoFactorTokenInterface;
@@ -28,6 +29,8 @@ final class SessionController
             'twoFactor' => $pending,
             // Aucun compte : le front ouvre l'assistant d'installation
             'setupRequired' => !$user && !$pending && $setup->isRequired(),
+            // Écran de connexion : bouton Keycloak, formulaire local (ADR 0012)
+            'sso' => ['enabled' => $sso->enabled(), 'label' => $sso->config()['label'] ?? 'Keycloak', 'localLogin' => $sso->localLoginAllowed()],
         ]);
     }
 

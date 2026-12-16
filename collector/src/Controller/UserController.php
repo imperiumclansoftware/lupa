@@ -68,6 +68,9 @@ final class UserController
     #[Route('/{id}', methods: ['PUT'], requirements: ['id' => Requirement::UUID_V7])]
     public function update(#[CurrentUser] User $admin, User $user, #[MapRequestPayload] UserUpdateInput $input, Request $request): JsonResponse
     {
+        if ($user->isSso() && ((null !== $input->role && $input->role !== $user->getRole()) || (null !== $input->password && '' !== $input->password))) {
+            throw new ConflictHttpException('Compte Keycloak : son rôle et son mot de passe se gèrent dans Keycloak (rôle recalculé à chaque connexion).');
+        }
         if (null !== $input->role && $input->role !== $user->getRole()) {
             if ($user === $admin) {
                 throw new ConflictHttpException('Vous ne pouvez pas changer votre propre rôle : demandez-le à un autre administrateur.');

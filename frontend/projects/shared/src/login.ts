@@ -54,36 +54,54 @@ import { Logo, LogoName } from './logo';
             @if (error()) {
               <div class="alert alert-danger" role="alert">{{ error() }}</div>
             }
-            <div class="field">
-              <label for="username">Identifiant</label>
-              <input
-                class="input"
-                id="username"
-                name="username"
-                autocomplete="username"
-                required
-                [(ngModel)]="username"
-                autofocus
-              />
-            </div>
-            <div class="field">
-              <label for="current-password">Mot de passe</label>
-              <input
-                class="input"
-                id="current-password"
-                name="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                [(ngModel)]="password"
-              />
-            </div>
-            <button class="btn btn-primary" type="submit" [disabled]="busy()">
-              {{ busy() ? 'Connexion…' : 'Se connecter' }}
-            </button>
-            <p class="subtle">
-              Pas encore de compte ? Créez-le sur le serveur : <code>{{ command() }}</code>
-            </p>
+            @if (auth.sso().enabled) {
+              <!-- Navigation complète vers Keycloak, retour par /api/auth/oidc/callback (ADR 0012) -->
+              <a class="btn btn-primary sso" [href]="ssoHref()"
+                >Se connecter avec {{ auth.sso().label }}</a
+              >
+              @if (auth.sso().localLogin) {
+                <p class="divider"><span>ou avec un compte local</span></p>
+              }
+            }
+            @if (!auth.sso().enabled || auth.sso().localLogin) {
+              <div class="field">
+                <label for="username">Identifiant</label>
+                <input
+                  class="input"
+                  id="username"
+                  name="username"
+                  autocomplete="username"
+                  required
+                  [(ngModel)]="username"
+                  autofocus
+                />
+              </div>
+              <div class="field">
+                <label for="current-password">Mot de passe</label>
+                <input
+                  class="input"
+                  id="current-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  [(ngModel)]="password"
+                />
+              </div>
+              <button
+                class="btn"
+                [class.btn-primary]="!auth.sso().enabled"
+                type="submit"
+                [disabled]="busy()"
+              >
+                {{ busy() ? 'Connexion…' : 'Se connecter' }}
+              </button>
+              @if (!auth.sso().enabled) {
+                <p class="subtle">
+                  Pas encore de compte ? Créez-le sur le serveur : <code>{{ command() }}</code>
+                </p>
+              }
+            }
           </form>
         }
         <footer class="family">
@@ -158,6 +176,25 @@ import { Logo, LogoName } from './logo';
     code {
       overflow-wrap: anywhere;
     }
+    .sso {
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+    }
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      color: var(--text-3);
+      font-size: 0.82rem;
+    }
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-top: 1px solid var(--border);
+    }
     .input.code {
       font-family: var(--mono, monospace);
       font-size: 1.2rem;
@@ -178,7 +215,14 @@ export class LoginPage {
   protected password = '';
   protected code = '';
   protected readonly busy = signal(false);
-  protected readonly error = signal('');
+  /** Erreur de connexion, dont celle renvoyée par le retour de Keycloak (?erreur=…) */
+  protected readonly error = signal(this.route.snapshot.queryParamMap.get('erreur') ?? '');
+
+  /** Départ vers Keycloak, avec la page à rouvrir au retour (chemin interne seulement, vérifié par le serveur) */
+  protected ssoHref(): string {
+    const back = this.route.snapshot.queryParamMap.get('retour');
+    return '/api/auth/oidc' + (back ? '?retour=' + encodeURIComponent(back) : '');
+  }
 
   protected async submit(): Promise<void> {
     this.busy.set(true);

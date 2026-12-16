@@ -16,3 +16,4 @@ Chaque ADR : contexte, décision, conséquences. Un ADR remplacé n'est pas supp
 | [0009](0009-double-authentification-facultative.md) | Double authentification facultative (TOTP, codes de secours) | Accepté |
 | [0010](0010-roles.md) | Rôles : lecteur, opérateur, administrateur | Accepté |
 | [0011](0011-extensions-vscode.md) | Extensions VS Code : sources, choix des versions et marketplace | Accepté |
+| [0012](0012-connexion-keycloak.md) | Connexion avec Keycloak (OpenID Connect), rôles lus dans Keycloak | Accepté |

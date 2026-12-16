@@ -105,6 +105,13 @@ type Account = SessionUser;
                     @if (u.id === auth.user()?.id) {
                       <span class="subtle"> (vous)</span>
                     }
+                    @if (u.sso) {
+                      <span
+                        class="badge"
+                        title="Compte Keycloak : rôle, mot de passe et double authentification gérés par Keycloak"
+                        ><sas-icon name="key" [size]="14" />Keycloak</span
+                      >
+                    }
                   </td>
                   <td>
                     <label class="visually-hidden" [for]="'role-' + u.id"
@@ -115,7 +122,8 @@ type Account = SessionUser;
                       [id]="'role-' + u.id"
                       [ngModel]="u.role"
                       (ngModelChange)="changeRole(u, $event)"
-                      [disabled]="u.id === auth.user()?.id"
+                      [disabled]="u.id === auth.user()?.id || u.sso"
+                      [title]="u.sso ? 'Rôle recalculé depuis Keycloak à chaque connexion' : ''"
                     >
                       @for (r of roles; track r.id) {
                         <option [value]="r.id">{{ r.label }}</option>
@@ -134,14 +142,18 @@ type Account = SessionUser;
                       >
                         Réinitialiser
                       </button>
+                    } @else if (u.sso) {
+                      <span class="subtle">Gérée par Keycloak</span>
                     } @else {
                       <span class="subtle">Désactivée</span>
                     }
                   </td>
                   <td class="right actions">
-                    <button class="btn btn-ghost btn-sm" type="button" (click)="askPassword(u)">
-                      Mot de passe
-                    </button>
+                    @if (!u.sso) {
+                      <button class="btn btn-ghost btn-sm" type="button" (click)="askPassword(u)">
+                        Mot de passe
+                      </button>
+                    }
                     @if (u.id !== auth.user()?.id) {
                       <button
                         class="btn btn-ghost btn-icon btn-sm"

@@ -19,3 +19,4 @@ export * from './tabs';
 export * from './toast';
 export * from './tour';
 export * from './users';
+export * from './sso-settings';

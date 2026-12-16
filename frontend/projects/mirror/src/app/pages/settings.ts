@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@ang
 import { FormsModule } from '@angular/forms';
 import {
   AboutCard,
+  SsoSettings,
   StorageSettings,
   routedTab,
   DateTimePipe,
@@ -25,6 +26,7 @@ import { viewChild } from '@angular/core';
     DateTimePipe,
     Eco,
     EcosystemPipe,
+    SsoSettings,
     StorageSettings,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -216,6 +218,12 @@ import { viewChild } from '@angular/core';
           @case ('storage') {
             <sas-storage />
           }
+          @case ('auth') {
+            <sas-sso-settings
+              app="Romulus"
+              disableCommand="docker exec romulus php bin/console app:sso:disable"
+            />
+          }
           @case ('about') {
             <sas-about />
           }
@@ -273,12 +281,18 @@ import { viewChild } from '@angular/core';
 export default class Settings implements OnInit {
   protected readonly auth = inject(Auth);
   private readonly api = inject(MirrorApi);
-  private readonly routed = routedTab(['collectors', 'quarantine', 'storage', 'about'] as const);
+  private readonly routed = routedTab([
+    'collectors',
+    'quarantine',
+    'storage',
+    'auth',
+    'about',
+  ] as const);
   protected readonly tab = this.routed.tab;
   protected readonly select = this.routed.select;
-  /** Stockage : administrateurs seulement (l'API le leur réserve) */
+  /** Stockage et Authentification : administrateurs seulement (l'API le leur réserve) */
   protected get tabs(): {
-    id: 'collectors' | 'quarantine' | 'storage' | 'about';
+    id: 'collectors' | 'quarantine' | 'storage' | 'auth' | 'about';
     label: string;
     icon: string;
   }[] {
@@ -286,7 +300,10 @@ export default class Settings implements OnInit {
       { id: 'collectors', label: 'Collecteurs', icon: 'key' },
       { id: 'quarantine', label: 'Liste noire', icon: 'lock' },
       ...(this.auth.can('admin')
-        ? [{ id: 'storage' as const, label: 'Stockage', icon: 'hdd' }]
+        ? [
+            { id: 'storage' as const, label: 'Stockage', icon: 'hdd' },
+            { id: 'auth' as const, label: 'Authentification', icon: 'key' },
+          ]
         : []),
       { id: 'about', label: 'À propos', icon: 'file' },
     ];

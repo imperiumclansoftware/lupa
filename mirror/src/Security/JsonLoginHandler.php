@@ -36,9 +36,12 @@ final class JsonLoginHandler implements AuthenticationSuccessHandlerInterface, A
 
     public function onAuthenticationFailure(Request $request, AuthenticationException $exception): Response
     {
-        $message = $exception instanceof TooManyLoginAttemptsAuthenticationException
-            ? 'Trop de tentatives. Réessayez dans quelques minutes.'
-            : 'Identifiant ou mot de passe incorrect.';
+        $message = match (true) {
+            $exception instanceof TooManyLoginAttemptsAuthenticationException => 'Trop de tentatives. Réessayez dans quelques minutes.',
+            // Connexion par mot de passe désactivée par l'administrateur (Keycloak, ADR 0012)
+            $exception instanceof \Symfony\Component\Security\Core\Exception\CustomUserMessageAuthenticationException => $exception->getMessageKey(),
+            default => 'Identifiant ou mot de passe incorrect.',
+        };
 
         return new JsonResponse(['error' => $message], Response::HTTP_UNAUTHORIZED);
     }

@@ -220,6 +220,11 @@ développement, `make up` fait de même avec le `.env` du projet.
   connexions et actions d'administration journalisées sur le canal `audit`, secrets masqués). CSP stricte
   avec Trusted Types, HSTS, `Permissions-Policy`, COOP ; listes paginées (100 éléments au plus). Les registres sont en lecture seule et accessibles sans authentification sur le
   réseau isolé, comme un registre interne classique.
+- **Connexion avec Keycloak** (OpenID Connect, [ADR 0012](docs/adr/0012-connexion-keycloak.md)) : Réglages ›
+  Authentification, guide de configuration intégré. Client confidentiel, PKCE S256, jeton RS256 vérifié avec la
+  JWKS ; compte créé à la première connexion, rôle recalculé à chaque connexion depuis les rôles Keycloak
+  (`lupa-lecteur`, `lupa-operateur`, `lupa-admin` par défaut ; sans rôle, refus). Connexion locale désactivable,
+  rétablie au besoin par `php bin/console app:sso:disable`. Code commun : `shared/src/Sso`.
 - Hors périmètre : Sas ne contrôle pas le **contenu** des paquets (vulnérabilités, malveillance). Un
   `npm audit` ou un scanner d'images reste à faire côté collecteur avant l'export si nécessaire.
 - Les écarts assumés aux règles de sécurité de l'équipe sont décrits dans les [ADR](docs/adr/README.md).

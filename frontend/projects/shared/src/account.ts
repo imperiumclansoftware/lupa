@@ -31,186 +31,196 @@ interface Enrollment {
         </div>
       </header>
 
-      <section class="card">
-        <header class="card-header"><h2>Mot de passe</h2></header>
-        <form class="card-body stack" (ngSubmit)="changePassword()">
-          <div class="field">
-            <label for="current">Mot de passe actuel</label>
-            <input
-              class="input"
-              id="current"
-              name="current"
-              type="password"
-              autocomplete="current-password"
-              required
-              [(ngModel)]="current"
-            />
-          </div>
-          <div class="field">
-            <label for="new-password">Nouveau mot de passe</label>
-            <input
-              class="input"
-              id="new-password"
-              name="password"
-              type="password"
-              autocomplete="new-password"
-              required
-              minlength="12"
-              [(ngModel)]="password"
-            />
-            <small class="subtle"
-              >12 caractères minimum ; une phrase de plusieurs mots est idéale.</small
-            >
-          </div>
-          <div class="field">
-            <label for="confirm">Confirmation</label>
-            <input
-              class="input"
-              id="confirm"
-              name="confirm"
-              type="password"
-              autocomplete="new-password"
-              required
-              [(ngModel)]="confirm"
-            />
-          </div>
-          @if (passwordError()) {
-            <div class="alert alert-danger" role="alert">{{ passwordError() }}</div>
-          }
-          <div>
-            <button class="btn btn-primary" type="submit" [disabled]="busy()">
-              Changer le mot de passe
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <section class="card">
-        <header class="card-header">
-          <h2>Double authentification</h2>
-          @if (auth.user()?.twoFactor) {
-            <span class="badge badge-accent"><sas-icon name="shield" [size]="14" />Activée</span>
-          } @else {
-            <span class="badge">Désactivée</span>
-          }
-        </header>
-        <div class="card-body stack">
-          @if (codes(); as list) {
-            <div class="alert alert-warn" role="status">
-              Notez ces codes de secours et rangez-les à l’abri : ils remplacent l’application si le
-              téléphone est perdu. Chacun ne sert qu’une fois et ils ne seront plus affichés.
-            </div>
-            <ul class="codes">
-              @for (c of list; track c) {
-                <li class="mono">{{ c }}</li>
-              }
-            </ul>
-            <div class="row">
-              <sas-copy [text]="list.join('\\n')" label="Copier les codes" />
-              <button class="btn" type="button" (click)="codes.set(null)">
-                J’ai noté ces codes
-              </button>
-            </div>
-          } @else if (enrollment(); as e) {
-            <ol class="steps">
-              <li>
-                Scannez ce QR code avec une application d’authentification (FreeOTP, Aegis, Google
-                Authenticator…).
-              </li>
-              <li>
-                Ou saisissez la clé à la main : <span class="mono secret">{{ e.secret }}</span>
-                <sas-copy [text]="e.secret.replaceAll(' ', '')" />
-              </li>
-              <li>Indiquez le code à six chiffres affiché par l’application.</li>
-            </ol>
-            <svg
-              class="qr"
-              [attr.viewBox]="'-4 -4 ' + (e.qr.size + 8) + ' ' + (e.qr.size + 8)"
-              role="img"
-              aria-label="QR code de la clé d’authentification"
-            >
-              <rect
-                x="-4"
-                y="-4"
-                [attr.width]="e.qr.size + 8"
-                [attr.height]="e.qr.size + 8"
-                fill="#fff"
-              />
-              <path [attr.d]="e.qr.path" fill="#000" />
-            </svg>
-            <form class="row" (ngSubmit)="enable()">
-              <label class="visually-hidden" for="totp">Code</label>
-              <input
-                class="input totp"
-                id="totp"
-                name="code"
-                inputmode="numeric"
-                autocomplete="one-time-code"
-                placeholder="123 456"
-                required
-                [(ngModel)]="code"
-              />
-              <button class="btn btn-primary" type="submit" [disabled]="busy()">Activer</button>
-              <button class="btn btn-ghost" type="button" (click)="enrollment.set(null)">
-                Annuler
-              </button>
-            </form>
-            @if (twoFactorError()) {
-              <div class="alert alert-danger" role="alert">{{ twoFactorError() }}</div>
-            }
-          } @else {
-            <p class="subtle">
-              @if (auth.user()?.twoFactor) {
-                À chaque connexion, un code de l’application d’authentification est demandé après le
-                mot de passe.
-                {{ auth.user()?.backupCodes }} code(s) de secours restant(s).
-              } @else {
-                Facultative : en plus du mot de passe, un code à six chiffres généré par une
-                application du téléphone (elle fonctionne sans réseau). Un mot de passe volé ne
-                suffit plus.
-              }
-            </p>
-            <form class="row" (ngSubmit)="action()">
-              <label class="visually-hidden" for="confirm-password">Mot de passe</label>
+      @if (auth.user()?.sso) {
+        <section class="card card-body stack">
+          <h2>Compte Keycloak</h2>
+          <p class="muted">
+            Vous vous connectez avec Keycloak : votre mot de passe, votre double authentification et
+            votre rôle se gèrent dans Keycloak. Le rôle est recalculé à chaque connexion.
+          </p>
+        </section>
+      } @else {
+        <section class="card">
+          <header class="card-header"><h2>Mot de passe</h2></header>
+          <form class="card-body stack" (ngSubmit)="changePassword()">
+            <div class="field">
+              <label for="current">Mot de passe actuel</label>
               <input
                 class="input"
-                id="confirm-password"
-                name="password"
+                id="current"
+                name="current"
                 type="password"
                 autocomplete="current-password"
-                placeholder="Votre mot de passe"
                 required
-                [(ngModel)]="confirmPassword"
+                [(ngModel)]="current"
               />
-              @if (auth.user()?.twoFactor) {
-                <button class="btn" type="submit" (click)="mode = 'codes'" [disabled]="busy()">
-                  Nouveaux codes de secours
-                </button>
-                <button
-                  class="btn btn-danger"
-                  type="submit"
-                  (click)="mode = 'disable'"
-                  [disabled]="busy()"
-                >
-                  Désactiver
-                </button>
-              } @else {
-                <button
-                  class="btn btn-primary"
-                  type="submit"
-                  (click)="mode = 'setup'"
-                  [disabled]="busy()"
-                >
-                  Activer la double authentification
-                </button>
-              }
-            </form>
-            @if (twoFactorError()) {
-              <div class="alert alert-danger" role="alert">{{ twoFactorError() }}</div>
+            </div>
+            <div class="field">
+              <label for="new-password">Nouveau mot de passe</label>
+              <input
+                class="input"
+                id="new-password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                required
+                minlength="12"
+                [(ngModel)]="password"
+              />
+              <small class="subtle"
+                >12 caractères minimum ; une phrase de plusieurs mots est idéale.</small
+              >
+            </div>
+            <div class="field">
+              <label for="confirm">Confirmation</label>
+              <input
+                class="input"
+                id="confirm"
+                name="confirm"
+                type="password"
+                autocomplete="new-password"
+                required
+                [(ngModel)]="confirm"
+              />
+            </div>
+            @if (passwordError()) {
+              <div class="alert alert-danger" role="alert">{{ passwordError() }}</div>
             }
-          }
-        </div>
-      </section>
+            <div>
+              <button class="btn btn-primary" type="submit" [disabled]="busy()">
+                Changer le mot de passe
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card">
+          <header class="card-header">
+            <h2>Double authentification</h2>
+            @if (auth.user()?.twoFactor) {
+              <span class="badge badge-accent"><sas-icon name="shield" [size]="14" />Activée</span>
+            } @else {
+              <span class="badge">Désactivée</span>
+            }
+          </header>
+          <div class="card-body stack">
+            @if (codes(); as list) {
+              <div class="alert alert-warn" role="status">
+                Notez ces codes de secours et rangez-les à l’abri : ils remplacent l’application si
+                le téléphone est perdu. Chacun ne sert qu’une fois et ils ne seront plus affichés.
+              </div>
+              <ul class="codes">
+                @for (c of list; track c) {
+                  <li class="mono">{{ c }}</li>
+                }
+              </ul>
+              <div class="row">
+                <sas-copy [text]="list.join('\\n')" label="Copier les codes" />
+                <button class="btn" type="button" (click)="codes.set(null)">
+                  J’ai noté ces codes
+                </button>
+              </div>
+            } @else if (enrollment(); as e) {
+              <ol class="steps">
+                <li>
+                  Scannez ce QR code avec une application d’authentification (FreeOTP, Aegis, Google
+                  Authenticator…).
+                </li>
+                <li>
+                  Ou saisissez la clé à la main : <span class="mono secret">{{ e.secret }}</span>
+                  <sas-copy [text]="e.secret.replaceAll(' ', '')" />
+                </li>
+                <li>Indiquez le code à six chiffres affiché par l’application.</li>
+              </ol>
+              <svg
+                class="qr"
+                [attr.viewBox]="'-4 -4 ' + (e.qr.size + 8) + ' ' + (e.qr.size + 8)"
+                role="img"
+                aria-label="QR code de la clé d’authentification"
+              >
+                <rect
+                  x="-4"
+                  y="-4"
+                  [attr.width]="e.qr.size + 8"
+                  [attr.height]="e.qr.size + 8"
+                  fill="#fff"
+                />
+                <path [attr.d]="e.qr.path" fill="#000" />
+              </svg>
+              <form class="row" (ngSubmit)="enable()">
+                <label class="visually-hidden" for="totp">Code</label>
+                <input
+                  class="input totp"
+                  id="totp"
+                  name="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  placeholder="123 456"
+                  required
+                  [(ngModel)]="code"
+                />
+                <button class="btn btn-primary" type="submit" [disabled]="busy()">Activer</button>
+                <button class="btn btn-ghost" type="button" (click)="enrollment.set(null)">
+                  Annuler
+                </button>
+              </form>
+              @if (twoFactorError()) {
+                <div class="alert alert-danger" role="alert">{{ twoFactorError() }}</div>
+              }
+            } @else {
+              <p class="subtle">
+                @if (auth.user()?.twoFactor) {
+                  À chaque connexion, un code de l’application d’authentification est demandé après
+                  le mot de passe.
+                  {{ auth.user()?.backupCodes }} code(s) de secours restant(s).
+                } @else {
+                  Facultative : en plus du mot de passe, un code à six chiffres généré par une
+                  application du téléphone (elle fonctionne sans réseau). Un mot de passe volé ne
+                  suffit plus.
+                }
+              </p>
+              <form class="row" (ngSubmit)="action()">
+                <label class="visually-hidden" for="confirm-password">Mot de passe</label>
+                <input
+                  class="input"
+                  id="confirm-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="Votre mot de passe"
+                  required
+                  [(ngModel)]="confirmPassword"
+                />
+                @if (auth.user()?.twoFactor) {
+                  <button class="btn" type="submit" (click)="mode = 'codes'" [disabled]="busy()">
+                    Nouveaux codes de secours
+                  </button>
+                  <button
+                    class="btn btn-danger"
+                    type="submit"
+                    (click)="mode = 'disable'"
+                    [disabled]="busy()"
+                  >
+                    Désactiver
+                  </button>
+                } @else {
+                  <button
+                    class="btn btn-primary"
+                    type="submit"
+                    (click)="mode = 'setup'"
+                    [disabled]="busy()"
+                  >
+                    Activer la double authentification
+                  </button>
+                }
+              </form>
+              @if (twoFactorError()) {
+                <div class="alert alert-danger" role="alert">{{ twoFactorError() }}</div>
+              }
+            }
+          </div>
+        </section>
+      }
       <section class="card card-body stack">
         <h2>Visites guidées</h2>
         <p class="muted">

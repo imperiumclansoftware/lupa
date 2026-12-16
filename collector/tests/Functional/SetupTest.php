@@ -44,7 +44,7 @@ final class SetupTest extends WebTestCase
     public function testFirstAccountWithInstallationCode(): void
     {
         $this->client->request('GET', '/api/session');
-        self::assertSame(['user' => null, 'twoFactor' => false, 'setupRequired' => true], $this->json());
+        self::assertSame(['user' => null, 'twoFactor' => false, 'setupRequired' => true, 'sso' => ['enabled' => false, 'label' => 'Keycloak', 'localLogin' => true]], $this->json());
 
         $this->client->request('GET', '/api/setup');
         self::assertTrue($this->json()['required']);
